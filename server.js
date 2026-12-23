@@ -96,6 +96,6 @@ const servidor = http.createServer(async (req, res) => {
   res.end(pagina("Pathines Turbo", "Avaliacoes, frete gratis, brindes, urgencia e I.A no WhatsApp para vender mais."));
 });
 
-servidor.listen(PORT, () => {
+servidor.listen(PORT, "0.0.0.0", () => {
   console.log("Pathines Turbo rodando na porta " + PORT);
 });

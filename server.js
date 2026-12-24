@@ -42,10 +42,9 @@ async function contarLojas() {
 function pagina(titulo, texto) {
     const nexo = (titulo === "Configuracao" || titulo === "Pathines Turbo")
     ? "<script type='module'>" +
-                     "import nexo from 'https://cdn.jsdelivr.net/npm/@tiendanube/nexo/+esm';" +
-      "import { connect, iAmReady } from 'https://cdn.jsdelivr.net/npm/@tiendanube/nexo/helpers/+esm';" +
-      "const instancia = nexo.create({ clientId: '60385', log: true });" +
-      "connect(instancia).then(() => iAmReady(instancia)).catch((erro) => { document.body.innerHTML += '<p>Erro no Nexo: ' + erro + '</p>'; });" +
+                          "import * as tudo from 'https://cdn.jsdelivr.net/npm/@tiendanube/nexo/+esm';" +
+      "document.body.innerHTML += '<pre>Principal: ' + Object.keys(tudo) + '</pre>';" +
+      "document.body.innerHTML += '<pre>Padrao: ' + Object.keys(tudo.default || {}) + '</pre>';" +
       "</script>"
     : "";
   return "<!DOCTYPE html><html lang='pt-BR'><head><meta charset='utf-8'>" +

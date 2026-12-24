@@ -40,12 +40,19 @@ async function contarLojas() {
 }
 
 function pagina(titulo, texto) {
+  const nexo = titulo === "Configuração"
+    ? "<script type='module'>" +
+      "import { create, connect, iAmReady } from 'https://esm.sh/@tiendanube/nexo';" +
+      "const instancia = create({ clientId: '60385', log: true });" +
+      "connect(instancia).then(() => iAmReady(instancia));" +
+      "</script>"
+    : "";
   return "<!DOCTYPE html><html lang='pt-BR'><head><meta charset='utf-8'>" +
     "<meta name='viewport' content='width=device-width, initial-scale=1'>" +
     "<title>" + titulo + " - Pathines Turbo</title></head>" +
     "<body style='font-family:Arial,sans-serif;margin:40px;color:#111'>" +
     "<h1>" + titulo + "</h1><p>" + texto + "</p>" +
-    "<p><strong>Pathines Turbo</strong></p></body></html>";
+    "<p><strong>Pathines Turbo</strong></p>" + nexo + "</body></html>";
 }
 
 async function trocarCodigo(code) {

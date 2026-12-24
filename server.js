@@ -40,7 +40,7 @@ async function contarLojas() {
 }
 
 function pagina(titulo, texto) {
-  const nexo = titulo === "Configuração"
+  const nexo = titulo === "Configuracao"
     ? "<script type='module'>" +
            "import nexo from 'https://esm.sh/@tiendanube/nexo';" +
       "import { connect, iAmReady } from 'https://esm.sh/@tiendanube/nexo/helpers';" +

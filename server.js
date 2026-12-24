@@ -42,9 +42,10 @@ async function contarLojas() {
 function pagina(titulo, texto) {
   const nexo = titulo === "Configuração"
     ? "<script type='module'>" +
-      "import { create, connect, iAmReady } from 'https://esm.sh/@tiendanube/nexo';" +
-      "const instancia = create({ clientId: '60385', log: true });" +
-      "connect(instancia).then(() => iAmReady(instancia));" +
+           "import nexo from 'https://esm.sh/@tiendanube/nexo';" +
+      "import { connect, iAmReady } from 'https://esm.sh/@tiendanube/nexo/helpers';" +
+      "const instancia = nexo.create({ clientId: '60385', log: true });" +
+      "connect(instancia).then(() => iAmReady(instancia)).catch((erro) => { document.body.innerHTML += '<p>Erro no Nexo: ' + erro + '</p>'; });" +
       "</script>"
     : "";
   return "<!DOCTYPE html><html lang='pt-BR'><head><meta charset='utf-8'>" +

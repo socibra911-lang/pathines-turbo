@@ -1,12 +1,43 @@
 const http = require("http");
+const { Pool } = require("pg");
 
 const PORT = process.env.PORT || 3000;
 const CLIENT_ID = process.env.NUVEMSHOP_CLIENT_ID || "";
 const CLIENT_SECRET = process.env.NUVEMSHOP_CLIENT_SECRET || "";
+const DATABASE_URL = process.env.DATABASE_URL || "";
 
-// Instalacoes guardadas na memoria por enquanto (teste).
-// Na proxima etapa a gente guarda num banco de verdade.
-const instalacoes = new Map();
+// Banco de verdade: as lojas instaladas ficam guardadas aqui,
+// mesmo se o servidor reiniciar.
+const banco = DATABASE_URL
+  ? new Pool({ connectionString: DATABASE_URL, ssl: { rejectUnauthorized: false } })
+  : null;
+
+async function prepararBanco() {
+  if (!banco) return;
+  await banco.query(
+    "CREATE TABLE IF NOT EXISTS instalacoes (" +
+    "loja_id TEXT PRIMARY KEY, " +
+    "access_token TEXT NOT NULL, " +
+    "scope TEXT DEFAULT '', " +
+    "instalado_em TIMESTAMPTZ DEFAULT now(), " +
+    "atualizado_em TIMESTAMPTZ DEFAULT now())"
+  );
+  console.log("Banco pronto");
+}
+
+async function guardarInstalacao(lojaId, token, scope) {
+  await banco.query(
+    "INSERT INTO instalacoes (loja_id, access_token, scope) VALUES ($1, $2, $3) " +
+    "ON CONFLICT (loja_id) DO UPDATE SET access_token = $2, scope = $3, atualizado_em = now()",
+    [lojaId, token, scope]
+  );
+}
+
+async function contarLojas() {
+  if (!banco) return 0;
+  const resultado = await banco.query("SELECT COUNT(*)::int AS total FROM instalacoes");
+  return resultado.rows[0].total;
+}
 
 function pagina(titulo, texto) {
   return "<!DOCTYPE html><html lang='pt-BR'><head><meta charset='utf-8'>" +
@@ -34,12 +65,8 @@ async function trocarCodigo(code) {
     return null;
   }
   const lojaId = String(dados.user_id || dados.store_id || "");
-  instalacoes.set(lojaId, {
-    access_token: dados.access_token,
-    scope: dados.scope || "",
-    instalado_em: new Date().toISOString()
-  });
-  console.log("Loja instalada:", lojaId);
+  await guardarInstalacao(lojaId, dados.access_token, dados.scope || "");
+  console.log("Loja instalada e guardada no banco:", lojaId);
   return lojaId;
 }
 
@@ -53,18 +80,21 @@ const servidor = http.createServer(async (req, res) => {
     return res.end(JSON.stringify({ ok: true }));
   }
 
-    // Instalacao: a plataforma manda o lojista pra ca com o code na URL
+  // Instalacao: a plataforma manda o lojista pra ca com o code na URL
   if (code && (url === "/instalacao" || url === "/configuracao" || url === "/")) {
-    if (!CLIENT_ID || !CLIENT_SECRET) {
+    if (!CLIENT_ID || !CLIENT_SECRET || !banco) {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       return res.end(pagina("Instalacao", "Falta configurar as credenciais do app no servidor. Avise o suporte do Pathines Turbo."));
     }
-    const lojaId = await trocarCodigo(code);
+    const lojaId = await trocarCodigo(code).catch((erro) => {
+      console.log("Erro na instalacao:", erro.message);
+      return null;
+    });
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
     if (lojaId) {
-          return res.end(pagina("Instalado com sucesso", "Sua loja " + lojaId + " foi conectada ao Pathines Turbo. Pode voltar ao administrador da sua loja."));
+      return res.end(pagina("Instalado com sucesso", "Sua loja " + lojaId + " foi conectada ao Pathines Turbo. Pode voltar ao administrador da sua loja."));
     }
-        return res.end(pagina("Instalacao", "Nao conseguimos concluir a instalacao. Tente instalar novamente pelo administrador da sua loja."));
+    return res.end(pagina("Instalacao", "Nao conseguimos concluir a instalacao. Tente instalar novamente pelo administrador da sua loja."));
   }
 
   if (url === "/configuracao") {
@@ -83,17 +113,30 @@ const servidor = http.createServer(async (req, res) => {
   }
 
   if (url === "/health") {
+    let lojas = 0;
+    let bancoOk = false;
+    try {
+      lojas = await contarLojas();
+      bancoOk = Boolean(banco);
+    } catch (erro) {
+      console.log("Erro no banco:", erro.message);
+    }
     res.writeHead(200, { "Content-Type": "application/json" });
     return res.end(JSON.stringify({
       ok: true,
       app: "pathines-turbo",
       instalacao_configurada: Boolean(CLIENT_ID && CLIENT_SECRET),
-      lojas_instaladas: instalacoes.size
+      banco_configurado: bancoOk,
+      lojas_instaladas: lojas
     }));
   }
 
   res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
   res.end(pagina("Pathines Turbo", "Avaliacoes, frete gratis, brindes, urgencia e I.A no WhatsApp para vender mais."));
+});
+
+prepararBanco().catch((erro) => {
+  console.log("Erro ao preparar o banco:", erro.message);
 });
 
 servidor.listen(PORT, "0.0.0.0", () => {

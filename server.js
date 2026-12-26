@@ -59,7 +59,7 @@ function pagina(titulo, texto) {
     (titulo === "Pathines Turbo" ?
       "<div class='grade'>" +
       "<div class='cartao'><h2>Avaliacoes 5</h2><p>Reviews com fotos e video dos clientes.</p><span class='botao'>Configurar</span></div>" +
-      "<div class='cartao'><h2>Frete Gratis</h2><p>Barra de progresso ate o frete gratis.</p><span class='botao'>Configurar</span></div>" +
+            "<div class='cartao'><h2>Frete Gratis</h2><p>Barra de progresso ate o frete gratis.</p><a class='botao' href='/frete'>Configurar</a></div>" +
       "<div class='cartao'><h2>Brindes no Carrinho</h2><p>Cliente escolhe o brinde por nivel.</p><span class='botao'>Configurar</span></div>" +
       "<div class='cartao'><h2>Urgencia</h2><p>Barra de vendas estilo Mercado Livre.</p><span class='botao'>Configurar</span></div>" +
       "<div class='cartao'><h2>I.A no WhatsApp</h2><p>Atendimento automatico para vender mais.</p><span class='botao'>Configurar</span></div>" +
@@ -120,6 +120,11 @@ const servidor = http.createServer(async (req, res) => {
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
     return res.end(pagina("Configuracao", "Configure o Pathines Turbo na sua loja."));
   }
+    if (url === "/frete") {
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+    return res.end(pagina("Configuracao", "Frete Gratis: defina o valor para o cliente ganhar frete gratis."));
+  }
+
 
   if (url === "/privacidade") {
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });

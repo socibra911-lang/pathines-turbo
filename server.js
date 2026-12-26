@@ -47,11 +47,23 @@ function pagina(titulo, texto) {
       "Nexo.connect(instancia).then(() => { Nexo.iAmReady(instancia); });" +
       "</script>"
     : "";
-  return "<!DOCTYPE html><html lang='pt-BR'><head><meta charset='utf-8'>" +
+   return "<!DOCTYPE html><html lang='pt-BR'><head><meta charset='utf-8'>" +
     "<meta name='viewport' content='width=device-width, initial-scale=1'>" +
-    "<title>" + titulo + " - Pathines Turbo</title></head>" +
-    "<body style='font-family:Arial,sans-serif;margin:40px;color:#111'>" +
-    "<h1>" + titulo + "</h1><p>" + texto + "</p>" +
+    "<title>" + titulo + " - Pathines Turbo</title>" +
+    "<style>body{font-family:Arial,sans-serif;margin:40px;color:#111;background:#f7f7f7}" +
+    ".grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:24px}" +
+    ".cartao{background:#fff;border:1px solid #ddd;border-radius:4px;padding:18px;box-shadow:4px 4px 12px rgba(0,0,0,.08)}" +
+    ".cartao h2{font-size:17px;margin:0 0 8px}.cartao p{font-size:14px;color:#555;margin:0 0 14px}" +
+    ".botao{display:inline-block;background:#111;color:#fff;padding:8px 14px;border-radius:4px;font-size:14px}</style></head>" +
+    "<body><h1>" + titulo + "</h1><p>" + texto + "</p>" +
+    (titulo === "Pathines Turbo" ?
+      "<div class='grade'>" +
+      "<div class='cartao'><h2>Avaliacoes 5</h2><p>Reviews com fotos e video dos clientes.</p><span class='botao'>Configurar</span></div>" +
+      "<div class='cartao'><h2>Frete Gratis</h2><p>Barra de progresso ate o frete gratis.</p><span class='botao'>Configurar</span></div>" +
+      "<div class='cartao'><h2>Brindes no Carrinho</h2><p>Cliente escolhe o brinde por nivel.</p><span class='botao'>Configurar</span></div>" +
+      "<div class='cartao'><h2>Urgencia</h2><p>Barra de vendas estilo Mercado Livre.</p><span class='botao'>Configurar</span></div>" +
+      "<div class='cartao'><h2>I.A no WhatsApp</h2><p>Atendimento automatico para vender mais.</p><span class='botao'>Configurar</span></div>" +
+      "</div>" : "") +
     "<p><strong>Pathines Turbo</strong></p>" + nexo + "</body></html>";
 }
 

@@ -22,6 +22,13 @@ async function prepararBanco() {
     "instalado_em TIMESTAMPTZ DEFAULT now(), " +
     "atualizado_em TIMESTAMPTZ DEFAULT now())"
   );
+    await banco.query(
+    "CREATE TABLE IF NOT EXISTS configuracoes (" +
+    "loja_id TEXT PRIMARY KEY, " +
+    "frete_valor NUMERIC DEFAULT 150, " +
+    "frete_regiao TEXT DEFAULT 'Brasil todo', " +
+    "atualizado_em TIMESTAMPTZ DEFAULT now())"
+  );
   console.log("Banco pronto");
 }
 
@@ -39,6 +46,24 @@ async function contarLojas() {
   return resultado.rows[0].total;
 }
 
+async function guardarFrete(lojaId, valor, regiao) {
+  if (!banco) return;
+  await banco.query(
+    "INSERT INTO configuracoes (loja_id, frete_valor, frete_regiao) VALUES ($1, $2, $3) " +
+    "ON CONFLICT (loja_id) DO UPDATE SET frete_valor = $2, frete_regiao = $3, atualizado_em = now()",
+    [lojaId, valor, regiao]
+  );
+}
+
+async function lerFrete(lojaId) {
+  if (!banco) return { valor: 150, regiao: "Brasil todo" };
+  const resultado = await banco.query(
+    "SELECT frete_valor, frete_regiao FROM configuracoes WHERE loja_id = $1",
+    [lojaId]
+  );
+  if (!resultado.rows.length) return { valor: 150, regiao: "Brasil todo" };
+  return { valor: Number(resultado.rows[0].frete_valor), regiao: resultado.rows[0].frete_regiao };
+}
 function pagina(titulo, texto, extra = "") {
     const nexo = (titulo === "Configuracao" || titulo === "Pathines Turbo")
     ? "<script type='module'>" +
@@ -120,18 +145,44 @@ const servidor = http.createServer(async (req, res) => {
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
     return res.end(pagina("Configuracao", "Configure o Pathines Turbo na sua loja."));
   }
-    if (url === "/frete") {
+     if (url === "/frete/salvar" && req.method === "POST") {
+    let corpo = "";
+    req.on("data", (pedaco) => { corpo += pedaco; });
+    req.on("end", async () => {
+      try {
+        const dados = JSON.parse(corpo || "{}");
+        await guardarFrete("3165483", Number(dados.valor) || 150, String(dados.regiao || "Brasil todo"));
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ ok: true }));
+      } catch (erro) {
+        res.writeHead(500, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ ok: false }));
+      }
+    });
+    return;
+  }
+
+  if (url === "/frete") {
+    const frete = await lerFrete("3165483");
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-       return res.end(pagina("Configuracao", "Frete Gratis: defina o valor para o cliente ganhar frete gratis.",
+    return res.end(pagina("Configuracao", "Frete Gratis: defina o valor para o cliente ganhar frete gratis.",
       "<div class='cartao' style='max-width:520px'>" +
       "<p><strong>Valor para frete gratis (R$)</strong></p>" +
-      "<input id='valor' type='number' value='150' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
+      "<input id='valor' type='number' value='" + frete.valor + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
       "<p style='margin-top:16px'><strong>Regiao</strong></p>" +
-      "<select id='regiao' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'><option>Brasil todo</option><option>Nordeste</option><option>Bahia</option></select>" +
+      "<select id='regiao' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
+      "<option" + (frete.regiao === "Brasil todo" ? " selected" : "") + ">Brasil todo</option>" +
+      "<option" + (frete.regiao === "Nordeste" ? " selected" : "") + ">Nordeste</option>" +
+      "<option" + (frete.regiao === "Bahia" ? " selected" : "") + ">Bahia</option></select>" +
       "<p style='margin-top:20px'>Faltam R$ 30 pra voce ganhar FRETE GRATIS</p>" +
       "<div style='height:10px;background:#e5e5e5;border-radius:4px'><div style='width:80%;height:10px;background:#111;border-radius:4px'></div></div>" +
-      "<p style='margin-top:20px'><span class='botao'>Salvar</span></p></div>"));
+      "<p style='margin-top:20px'><span class='botao' id='salvar' style='cursor:pointer'>Salvar</span></p></div>" +
+      "<script>document.getElementById('salvar').onclick = async () => {" +
+      "const resposta = await fetch('/frete/salvar', { method: 'POST', headers: { 'Content-Type': 'application/json' }," +
+      "body: JSON.stringify({ valor: document.getElementById('valor').value, regiao: document.getElementById('regiao').value }) });" +
+      "alert(resposta.ok ? 'Salvo com sucesso!' : 'Nao consegui salvar, tenta de novo.'); };</script>"));
   }
+
 
 
   if (url === "/privacidade") {

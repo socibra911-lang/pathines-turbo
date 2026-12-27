@@ -35,6 +35,15 @@ async function prepararBanco() {
     "ADD COLUMN IF NOT EXISTS avaliacoes_auto BOOLEAN DEFAULT true, " +
     "ADD COLUMN IF NOT EXISTS avaliacoes_fotos INT DEFAULT 5"
   );
+    await banco.query(
+    "ALTER TABLE configuracoes " +
+    "ADD COLUMN IF NOT EXISTS brindes_nivel1_valor NUMERIC DEFAULT 100, " +
+    "ADD COLUMN IF NOT EXISTS brindes_nivel1_nome TEXT DEFAULT 'Brinde surpresa', " +
+    "ADD COLUMN IF NOT EXISTS brindes_nivel2_valor NUMERIC DEFAULT 200, " +
+    "ADD COLUMN IF NOT EXISTS brindes_nivel2_nome TEXT DEFAULT 'Brinde especial', " +
+    "ADD COLUMN IF NOT EXISTS brindes_nivel3_valor NUMERIC DEFAULT 300, " +
+    "ADD COLUMN IF NOT EXISTS brindes_nivel3_nome TEXT DEFAULT 'Brinde premium'"
+  );
   console.log("Banco pronto");
 }
 
@@ -88,6 +97,26 @@ async function lerAvaliacoes(lojaId) {
   if (!resultado.rows.length) return { dias: 7, auto: true, fotos: 5 };
   return { dias: Number(resultado.rows[0].avaliacoes_dias), auto: resultado.rows[0].avaliacoes_auto, fotos: Number(resultado.rows[0].avaliacoes_fotos) };
 }
+async function guardarBrindes(lojaId, nivel1Valor, nivel1Nome, nivel2Valor, nivel2Nome, nivel3Valor, nivel3Nome) {
+  if (!banco) return;
+  await banco.query(
+    "INSERT INTO configuracoes (loja_id, brindes_nivel1_valor, brindes_nivel1_nome, brindes_nivel2_valor, brindes_nivel2_nome, brindes_nivel3_valor, brindes_nivel3_nome) VALUES ($1, $2, $3, $4, $5, $6, $7) " +
+    "ON CONFLICT (loja_id) DO UPDATE SET brindes_nivel1_valor = $2, brindes_nivel1_nome = $3, brindes_nivel2_valor = $4, brindes_nivel2_nome = $5, brindes_nivel3_valor = $6, brindes_nivel3_nome = $7, atualizado_em = now()",
+    [lojaId, nivel1Valor, nivel1Nome, nivel2Valor, nivel2Nome, nivel3Valor, nivel3Nome]
+  );
+}
+
+async function lerBrindes(lojaId) {
+  const padrao = { nivel1Valor: 100, nivel1Nome: "Brinde surpresa", nivel2Valor: 200, nivel2Nome: "Brinde especial", nivel3Valor: 300, nivel3Nome: "Brinde premium" };
+  if (!banco) return padrao;
+  const resultado = await banco.query(
+    "SELECT brindes_nivel1_valor, brindes_nivel1_nome, brindes_nivel2_valor, brindes_nivel2_nome, brindes_nivel3_valor, brindes_nivel3_nome FROM configuracoes WHERE loja_id = $1",
+    [lojaId]
+  );
+  if (!resultado.rows.length) return padrao;
+  const linha = resultado.rows[0];
+  return { nivel1Valor: Number(linha.brindes_nivel1_valor), nivel1Nome: linha.brindes_nivel1_nome, nivel2Valor: Number(linha.brindes_nivel2_valor), nivel2Nome: linha.brindes_nivel2_nome, nivel3Valor: Number(linha.brindes_nivel3_valor), nivel3Nome: linha.brindes_nivel3_nome };
+}
 function pagina(titulo, texto, extra = "") {
     const nexo = (titulo === "Configuracao" || titulo === "Pathines Turbo")
     ? "<script type='module'>" +
@@ -109,7 +138,7 @@ function pagina(titulo, texto, extra = "") {
       "<div class='grade'>" +
            "<div class='cartao'><h2>Avaliacoes 5</h2><p>Reviews com fotos e video dos clientes.</p><a class='botao' href='/avaliacoes'>Configurar</a></div>" +
             "<div class='cartao'><h2>Frete Gratis</h2><p>Barra de progresso ate o frete gratis.</p><a class='botao' href='/frete'>Configurar</a></div>" +
-      "<div class='cartao'><h2>Brindes no Carrinho</h2><p>Cliente escolhe o brinde por nivel.</p><span class='botao'>Configurar</span></div>" +
+           "<div class='cartao'><h2>Brindes no Carrinho</h2><p>Cliente escolhe o brinde por nivel.</p><a class='botao' href='/brindes'>Configurar</a></div>" +
       "<div class='cartao'><h2>Urgencia</h2><p>Barra de vendas estilo Mercado Livre.</p><span class='botao'>Configurar</span></div>" +
       "<div class='cartao'><h2>I.A no WhatsApp</h2><p>Atendimento automatico para vender mais.</p><span class='botao'>Configurar</span></div>" +
       "</div>" : "") +
@@ -245,6 +274,51 @@ const servidor = http.createServer(async (req, res) => {
       "<script>document.getElementById('salvar').onclick = async () => {" +
       "const resposta = await fetch('/avaliacoes/salvar', { method: 'POST', headers: { 'Content-Type': 'application/json' }," +
       "body: JSON.stringify({ dias: document.getElementById('dias').value, auto: document.getElementById('auto').value === 'sim', fotos: document.getElementById('fotos').value }) });" +
+      "alert(resposta.ok ? 'Salvo com sucesso!' : 'Nao consegui salvar, tenta de novo.'); };</script>"));
+  }
+  if (url === "/brindes/salvar" && req.method === "POST") {
+    let corpo = "";
+    req.on("data", (pedaco) => { corpo += pedaco; });
+    req.on("end", async () => {
+      try {
+        const dados = JSON.parse(corpo || "{}");
+        await guardarBrindes("3165483", Number(dados.nivel1Valor) || 100, String(dados.nivel1Nome || "Brinde surpresa"), Number(dados.nivel2Valor) || 200, String(dados.nivel2Nome || "Brinde especial"), Number(dados.nivel3Valor) || 300, String(dados.nivel3Nome || "Brinde premium"));
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ ok: true }));
+      } catch (erro) {
+        res.writeHead(500, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ ok: false }));
+      }
+    });
+    return;
+  }
+
+  if (url === "/brindes") {
+    const brindes = await lerBrindes("3165483");
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+    return res.end(pagina("Configuracao", "Brindes no Carrinho: cliente escolhe o brinde por nivel.",
+      "<div class='cartao' style='max-width:520px'>" +
+      "<p><strong>Nivel 1 - valor do carrinho (R$)</strong></p>" +
+      "<input id='nivel1Valor' type='number' value='" + brindes.nivel1Valor + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
+      "<p style='margin-top:12px'><strong>Nivel 1 - nome do brinde</strong></p>" +
+      "<input id='nivel1Nome' type='text' value='" + brindes.nivel1Nome + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
+      "<p style='margin-top:16px'><strong>Nivel 2 - valor do carrinho (R$)</strong></p>" +
+      "<input id='nivel2Valor' type='number' value='" + brindes.nivel2Valor + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
+      "<p style='margin-top:12px'><strong>Nivel 2 - nome do brinde</strong></p>" +
+      "<input id='nivel2Nome' type='text' value='" + brindes.nivel2Nome + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
+      "<p style='margin-top:16px'><strong>Nivel 3 - valor do carrinho (R$)</strong></p>" +
+      "<input id='nivel3Valor' type='number' value='" + brindes.nivel3Valor + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
+      "<p style='margin-top:12px'><strong>Nivel 3 - nome do brinde</strong></p>" +
+      "<input id='nivel3Nome' type='text' value='" + brindes.nivel3Nome + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
+      "<p style='margin-top:20px'><strong>Como o cliente ve</strong></p>" +
+      "<p><span style='display:inline-block;border:1px solid #ddd;border-radius:4px;padding:14px;margin-right:8px'>Nivel 1</span>" +
+      "<span style='display:inline-block;border:1px solid #ddd;border-radius:4px;padding:14px;margin-right:8px'>Nivel 2</span>" +
+      "<span style='display:inline-block;border:1px solid #ddd;border-radius:4px;padding:14px'>Nivel 3</span></p>" +
+      "<p style='margin-top:16px'><span class='botao'>QUERO MEU BRINDE</span></p>" +
+      "<p style='margin-top:20px'><span class='botao' id='salvar' style='cursor:pointer'>Salvar</span></p></div>" +
+      "<script>document.getElementById('salvar').onclick = async () => {" +
+      "const resposta = await fetch('/brindes/salvar', { method: 'POST', headers: { 'Content-Type': 'application/json' }," +
+      "body: JSON.stringify({ nivel1Valor: document.getElementById('nivel1Valor').value, nivel1Nome: document.getElementById('nivel1Nome').value, nivel2Valor: document.getElementById('nivel2Valor').value, nivel2Nome: document.getElementById('nivel2Nome').value, nivel3Valor: document.getElementById('nivel3Valor').value, nivel3Nome: document.getElementById('nivel3Nome').value }) });" +
       "alert(resposta.ok ? 'Salvo com sucesso!' : 'Nao consegui salvar, tenta de novo.'); };</script>"));
   }
  if (url === "/privacidade") {

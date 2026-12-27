@@ -29,6 +29,12 @@ async function prepararBanco() {
     "frete_regiao TEXT DEFAULT 'Brasil todo', " +
     "atualizado_em TIMESTAMPTZ DEFAULT now())"
   );
+    await banco.query(
+    "ALTER TABLE configuracoes " +
+    "ADD COLUMN IF NOT EXISTS avaliacoes_dias INT DEFAULT 7, " +
+    "ADD COLUMN IF NOT EXISTS avaliacoes_auto BOOLEAN DEFAULT true, " +
+    "ADD COLUMN IF NOT EXISTS avaliacoes_fotos INT DEFAULT 5"
+  );
   console.log("Banco pronto");
 }
 
@@ -64,6 +70,24 @@ async function lerFrete(lojaId) {
   if (!resultado.rows.length) return { valor: 150, regiao: "Brasil todo" };
   return { valor: Number(resultado.rows[0].frete_valor), regiao: resultado.rows[0].frete_regiao };
 }
+async function guardarAvaliacoes(lojaId, dias, auto, fotos) {
+  if (!banco) return;
+  await banco.query(
+    "INSERT INTO configuracoes (loja_id, avaliacoes_dias, avaliacoes_auto, avaliacoes_fotos) VALUES ($1, $2, $3, $4) " +
+    "ON CONFLICT (loja_id) DO UPDATE SET avaliacoes_dias = $2, avaliacoes_auto = $3, avaliacoes_fotos = $4, atualizado_em = now()",
+    [lojaId, dias, auto, fotos]
+  );
+}
+
+async function lerAvaliacoes(lojaId) {
+  if (!banco) return { dias: 7, auto: true, fotos: 5 };
+  const resultado = await banco.query(
+    "SELECT avaliacoes_dias, avaliacoes_auto, avaliacoes_fotos FROM configuracoes WHERE loja_id = $1",
+    [lojaId]
+  );
+  if (!resultado.rows.length) return { dias: 7, auto: true, fotos: 5 };
+  return { dias: Number(resultado.rows[0].avaliacoes_dias), auto: resultado.rows[0].avaliacoes_auto, fotos: Number(resultado.rows[0].avaliacoes_fotos) };
+}
 function pagina(titulo, texto, extra = "") {
     const nexo = (titulo === "Configuracao" || titulo === "Pathines Turbo")
     ? "<script type='module'>" +
@@ -83,7 +107,7 @@ function pagina(titulo, texto, extra = "") {
     "<body><h1>" + titulo + "</h1><p>" + texto + "</p>" +
     (titulo === "Pathines Turbo" ?
       "<div class='grade'>" +
-      "<div class='cartao'><h2>Avaliacoes 5</h2><p>Reviews com fotos e video dos clientes.</p><span class='botao'>Configurar</span></div>" +
+           "<div class='cartao'><h2>Avaliacoes 5</h2><p>Reviews com fotos e video dos clientes.</p><a class='botao' href='/avaliacoes'>Configurar</a></div>" +
             "<div class='cartao'><h2>Frete Gratis</h2><p>Barra de progresso ate o frete gratis.</p><a class='botao' href='/frete'>Configurar</a></div>" +
       "<div class='cartao'><h2>Brindes no Carrinho</h2><p>Cliente escolhe o brinde por nivel.</p><span class='botao'>Configurar</span></div>" +
       "<div class='cartao'><h2>Urgencia</h2><p>Barra de vendas estilo Mercado Livre.</p><span class='botao'>Configurar</span></div>" +
@@ -185,7 +209,45 @@ const servidor = http.createServer(async (req, res) => {
 
 
 
-  if (url === "/privacidade") {
+   if (url === "/avaliacoes/salvar" && req.method === "POST") {
+    let corpo = "";
+    req.on("data", (pedaco) => { corpo += pedaco; });
+    req.on("end", async () => {
+      try {
+        const dados = JSON.parse(corpo || "{}");
+        await guardarAvaliacoes("3165483", Number(dados.dias) || 7, dados.auto === true, Number(dados.fotos) || 5);
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ ok: true }));
+      } catch (erro) {
+        res.writeHead(500, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ ok: false }));
+      }
+    });
+    return;
+  }
+
+  if (url === "/avaliacoes") {
+    const avaliacoes = await lerAvaliacoes("3165483");
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+    return res.end(pagina("Configuracao", "Avaliacoes 5: reviews com fotos e video dos clientes.",
+      "<div class='cartao' style='max-width:520px'>" +
+      "<p><strong>Dias depois da compra para pedir avaliacao</strong></p>" +
+      "<input id='dias' type='number' value='" + avaliacoes.dias + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
+      "<p style='margin-top:16px'><strong>Aprovar 5 estrelas automaticamente</strong></p>" +
+      "<select id='auto' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
+      "<option value='sim'" + (avaliacoes.auto ? " selected" : "") + ">Sim</option>" +
+      "<option value='nao'" + (!avaliacoes.auto ? " selected" : "") + ">Nao</option></select>" +
+      "<p style='margin-top:16px'><strong>Quantidade de fotos pedidas</strong></p>" +
+      "<input id='fotos' type='number' value='" + avaliacoes.fotos + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
+      "<p style='margin-top:20px'><strong>Como o cliente avalia</strong></p>" +
+      "<p>1 Ruim &nbsp; 2 Regular &nbsp; 3 Bom &nbsp; 4 Muito Bom &nbsp; 5 Otimo</p>" +
+      "<p style='margin-top:20px'><span class='botao' id='salvar' style='cursor:pointer'>Salvar</span></p></div>" +
+      "<script>document.getElementById('salvar').onclick = async () => {" +
+      "const resposta = await fetch('/avaliacoes/salvar', { method: 'POST', headers: { 'Content-Type': 'application/json' }," +
+      "body: JSON.stringify({ dias: document.getElementById('dias').value, auto: document.getElementById('auto').value === 'sim', fotos: document.getElementById('fotos').value }) });" +
+      "alert(resposta.ok ? 'Salvo com sucesso!' : 'Nao consegui salvar, tenta de novo.'); };</script>"));
+  }
+ if (url === "/privacidade") {
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
     return res.end(pagina("Privacidade", "Respeitamos seus dados e seguimos a LGPD."));
   }

@@ -50,6 +50,13 @@ async function prepararBanco() {
     "ADD COLUMN IF NOT EXISTS urgencia_percentual INT DEFAULT 80, " +
     "ADD COLUMN IF NOT EXISTS urgencia_cor TEXT DEFAULT 'preto'"
   );
+    await banco.query(
+    "ALTER TABLE configuracoes " +
+    "ADD COLUMN IF NOT EXISTS ia_ativa BOOLEAN DEFAULT false, " +
+    "ADD COLUMN IF NOT EXISTS ia_nome TEXT DEFAULT 'I.A da loja', " +
+    "ADD COLUMN IF NOT EXISTS ia_saudacao TEXT DEFAULT 'Ola! Como posso ajudar?', " +
+    "ADD COLUMN IF NOT EXISTS ia_horario TEXT DEFAULT '24 horas'"
+  );
   console.log("Banco pronto");
 }
 
@@ -143,6 +150,26 @@ async function lerUrgencia(lojaId) {
   const linha = resultado.rows[0];
   return { texto: linha.urgencia_texto, percentual: Number(linha.urgencia_percentual), cor: linha.urgencia_cor };
 }
+async function guardarIA(lojaId, ativa, nome, saudacao, horario) {
+  if (!banco) return;
+  await banco.query(
+    "INSERT INTO configuracoes (loja_id, ia_ativa, ia_nome, ia_saudacao, ia_horario) VALUES ($1, $2, $3, $4, $5) " +
+    "ON CONFLICT (loja_id) DO UPDATE SET ia_ativa = $2, ia_nome = $3, ia_saudacao = $4, ia_horario = $5, atualizado_em = now()",
+    [lojaId, ativa, nome, saudacao, horario]
+  );
+}
+
+async function lerIA(lojaId) {
+  const padrao = { ativa: false, nome: "I.A da loja", saudacao: "Ola! Como posso ajudar?", horario: "24 horas" };
+  if (!banco) return padrao;
+  const resultado = await banco.query(
+    "SELECT ia_ativa, ia_nome, ia_saudacao, ia_horario FROM configuracoes WHERE loja_id = $1",
+    [lojaId]
+  );
+  if (!resultado.rows.length) return padrao;
+  const linha = resultado.rows[0];
+  return { ativa: linha.ia_ativa, nome: linha.ia_nome, saudacao: linha.ia_saudacao, horario: linha.ia_horario };
+}
 function pagina(titulo, texto, extra = "") {
     const nexo = (titulo === "Configuracao" || titulo === "Pathines Turbo")
     ? "<script type='module'>" +
@@ -166,7 +193,7 @@ function pagina(titulo, texto, extra = "") {
             "<div class='cartao'><h2>Frete Gratis</h2><p>Barra de progresso ate o frete gratis.</p><a class='botao' href='/frete'>Configurar</a></div>" +
            "<div class='cartao'><h2>Brindes no Carrinho</h2><p>Cliente escolhe o brinde por nivel.</p><a class='botao' href='/brindes'>Configurar</a></div>" +
            "<div class='cartao'><h2>Urgencia</h2><p>Barra de vendas estilo Mercado Livre.</p><a class='botao' href='/urgencia'>Configurar</a></div>" +
-      "<div class='cartao'><h2>I.A no WhatsApp</h2><p>Atendimento automatico para vender mais.</p><span class='botao'>Configurar</span></div>" +
+           "<div class='cartao'><h2>I.A no WhatsApp</h2><p>Atendimento automatico para vender mais.</p><a class='botao' href='/ia'>Configurar</a></div>" +
       "</div>" : "") +
        extra + "<p><strong>Pathines Turbo</strong></p>" + nexo + "</body></html>";
 }
@@ -388,7 +415,50 @@ const servidor = http.createServer(async (req, res) => {
       "body: JSON.stringify({ texto: document.getElementById('texto').value, percentual: document.getElementById('percentual').value, cor: document.getElementById('cor').value }) });" +
       "alert(resposta.ok ? 'Salvo com sucesso!' : 'Nao consegui salvar, tenta de novo.'); };</script>"));
   }
- if (url === "/privacidade") {
+   if (url === "/ia/salvar" && req.method === "POST") {
+    let corpo = "";
+    req.on("data", (pedaco) => { corpo += pedaco; });
+    req.on("end", async () => {
+      try {
+        const dados = JSON.parse(corpo || "{}");
+        await guardarIA("3165483", dados.ativa === true, String(dados.nome || "I.A da loja"), String(dados.saudacao || "Ola! Como posso ajudar?"), String(dados.horario || "24 horas"));
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ ok: true }));
+      } catch (erro) {
+        res.writeHead(500, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ ok: false }));
+      }
+    });
+    return;
+  }
+
+  if (url === "/ia") {
+    const ia = await lerIA("3165483");
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+    return res.end(pagina("Configuracao", "I.A no WhatsApp: atendimento automatico para vender mais.",
+      "<div class='cartao' style='max-width:520px'>" +
+      "<p><strong>I.A ativada</strong></p>" +
+      "<select id='ativa' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
+      "<option value='sim'" + (ia.ativa ? " selected" : "") + ">Sim</option>" +
+      "<option value='nao'" + (!ia.ativa ? " selected" : "") + ">Nao</option></select>" +
+      "<p style='margin-top:16px'><strong>Nome da I.A</strong></p>" +
+      "<input id='nome' type='text' value='" + ia.nome + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
+      "<p style='margin-top:16px'><strong>Mensagem de saudacao</strong></p>" +
+      "<input id='saudacao' type='text' value='" + ia.saudacao + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
+      "<p style='margin-top:16px'><strong>Horario de atendimento</strong></p>" +
+      "<select id='horario' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
+      "<option" + (ia.horario === "24 horas" ? " selected" : "") + ">24 horas</option>" +
+      "<option" + (ia.horario === "Horario comercial" ? " selected" : "") + ">Horario comercial</option></select>" +
+      "<p style='margin-top:20px'><strong>Como o cliente ve</strong></p>" +
+      "<p><span style='display:inline-block;background:#075e54;color:#fff;padding:8px 12px;border-radius:4px;box-shadow:4px 4px 12px rgba(0,0,0,.15)'>★</span> <strong>I.A atendendo agora</strong></p>" +
+      "<p>" + ia.nome + ": " + ia.saudacao + "</p>" +
+      "<p style='margin-top:20px'><span class='botao' id='salvar' style='cursor:pointer'>Salvar</span></p></div>" +
+      "<script>document.getElementById('salvar').onclick = async () => {" +
+      "const resposta = await fetch('/ia/salvar', { method: 'POST', headers: { 'Content-Type': 'application/json' }," +
+      "body: JSON.stringify({ ativa: document.getElementById('ativa').value === 'sim', nome: document.getElementById('nome').value, saudacao: document.getElementById('saudacao').value, horario: document.getElementById('horario').value }) });" +
+      "alert(resposta.ok ? 'Salvo com sucesso!' : 'Nao consegui salvar, tenta de novo.'); };</script>"));
+  }
+if (url === "/privacidade") {
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
     return res.end(pagina("Privacidade", "Respeitamos seus dados e seguimos a LGPD."));
   }

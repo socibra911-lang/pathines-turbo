@@ -44,6 +44,12 @@ async function prepararBanco() {
     "ADD COLUMN IF NOT EXISTS brindes_nivel3_valor NUMERIC DEFAULT 300, " +
     "ADD COLUMN IF NOT EXISTS brindes_nivel3_nome TEXT DEFAULT 'Brinde premium'"
   );
+    await banco.query(
+    "ALTER TABLE configuracoes " +
+    "ADD COLUMN IF NOT EXISTS urgencia_texto TEXT DEFAULT 'Restam poucas unidades', " +
+    "ADD COLUMN IF NOT EXISTS urgencia_percentual INT DEFAULT 80, " +
+    "ADD COLUMN IF NOT EXISTS urgencia_cor TEXT DEFAULT 'preto'"
+  );
   console.log("Banco pronto");
 }
 
@@ -117,6 +123,26 @@ async function lerBrindes(lojaId) {
   const linha = resultado.rows[0];
   return { nivel1Valor: Number(linha.brindes_nivel1_valor), nivel1Nome: linha.brindes_nivel1_nome, nivel2Valor: Number(linha.brindes_nivel2_valor), nivel2Nome: linha.brindes_nivel2_nome, nivel3Valor: Number(linha.brindes_nivel3_valor), nivel3Nome: linha.brindes_nivel3_nome };
 }
+async function guardarUrgencia(lojaId, texto, percentual, cor) {
+  if (!banco) return;
+  await banco.query(
+    "INSERT INTO configuracoes (loja_id, urgencia_texto, urgencia_percentual, urgencia_cor) VALUES ($1, $2, $3, $4) " +
+    "ON CONFLICT (loja_id) DO UPDATE SET urgencia_texto = $2, urgencia_percentual = $3, urgencia_cor = $4, atualizado_em = now()",
+    [lojaId, texto, percentual, cor]
+  );
+}
+
+async function lerUrgencia(lojaId) {
+  const padrao = { texto: "Restam poucas unidades", percentual: 80, cor: "preto" };
+  if (!banco) return padrao;
+  const resultado = await banco.query(
+    "SELECT urgencia_texto, urgencia_percentual, urgencia_cor FROM configuracoes WHERE loja_id = $1",
+    [lojaId]
+  );
+  if (!resultado.rows.length) return padrao;
+  const linha = resultado.rows[0];
+  return { texto: linha.urgencia_texto, percentual: Number(linha.urgencia_percentual), cor: linha.urgencia_cor };
+}
 function pagina(titulo, texto, extra = "") {
     const nexo = (titulo === "Configuracao" || titulo === "Pathines Turbo")
     ? "<script type='module'>" +
@@ -139,7 +165,7 @@ function pagina(titulo, texto, extra = "") {
            "<div class='cartao'><h2>Avaliacoes 5</h2><p>Reviews com fotos e video dos clientes.</p><a class='botao' href='/avaliacoes'>Configurar</a></div>" +
             "<div class='cartao'><h2>Frete Gratis</h2><p>Barra de progresso ate o frete gratis.</p><a class='botao' href='/frete'>Configurar</a></div>" +
            "<div class='cartao'><h2>Brindes no Carrinho</h2><p>Cliente escolhe o brinde por nivel.</p><a class='botao' href='/brindes'>Configurar</a></div>" +
-      "<div class='cartao'><h2>Urgencia</h2><p>Barra de vendas estilo Mercado Livre.</p><span class='botao'>Configurar</span></div>" +
+           "<div class='cartao'><h2>Urgencia</h2><p>Barra de vendas estilo Mercado Livre.</p><a class='botao' href='/urgencia'>Configurar</a></div>" +
       "<div class='cartao'><h2>I.A no WhatsApp</h2><p>Atendimento automatico para vender mais.</p><span class='botao'>Configurar</span></div>" +
       "</div>" : "") +
        extra + "<p><strong>Pathines Turbo</strong></p>" + nexo + "</body></html>";
@@ -319,6 +345,47 @@ const servidor = http.createServer(async (req, res) => {
       "<script>document.getElementById('salvar').onclick = async () => {" +
       "const resposta = await fetch('/brindes/salvar', { method: 'POST', headers: { 'Content-Type': 'application/json' }," +
       "body: JSON.stringify({ nivel1Valor: document.getElementById('nivel1Valor').value, nivel1Nome: document.getElementById('nivel1Nome').value, nivel2Valor: document.getElementById('nivel2Valor').value, nivel2Nome: document.getElementById('nivel2Nome').value, nivel3Valor: document.getElementById('nivel3Valor').value, nivel3Nome: document.getElementById('nivel3Nome').value }) });" +
+      "alert(resposta.ok ? 'Salvo com sucesso!' : 'Nao consegui salvar, tenta de novo.'); };</script>"));
+  }
+  if (url === "/urgencia/salvar" && req.method === "POST") {
+    let corpo = "";
+    req.on("data", (pedaco) => { corpo += pedaco; });
+    req.on("end", async () => {
+      try {
+        const dados = JSON.parse(corpo || "{}");
+        await guardarUrgencia("3165483", String(dados.texto || "Restam poucas unidades"), Number(dados.percentual) || 80, String(dados.cor || "preto"));
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ ok: true }));
+      } catch (erro) {
+        res.writeHead(500, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ ok: false }));
+      }
+    });
+    return;
+  }
+
+  if (url === "/urgencia") {
+    const urgencia = await lerUrgencia("3165483");
+    const corHex = urgencia.cor === "vermelho" ? "#d32f2f" : urgencia.cor === "verde" ? "#2e7d32" : "#111111";
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+      return res.end(pagina("Configuracao", "Urgencia: barra de vendas estilo Mercado Livre.",
+      "<div class='cartao' style='max-width:520px'>" +
+      "<p><strong>Texto da barra</strong></p>" +
+      "<input id='texto' type='text' value='" + urgencia.texto + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
+      "<p style='margin-top:16px'><strong>Percentual vendido</strong></p>" +
+      "<input id='percentual' type='number' value='" + urgencia.percentual + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
+      "<p style='margin-top:16px'><strong>Cor da barra</strong></p>" +
+      "<select id='cor' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
+      "<option value='preto'" + (urgencia.cor === "preto" ? " selected" : "") + ">Preto</option>" +
+      "<option value='vermelho'" + (urgencia.cor === "vermelho" ? " selected" : "") + ">Vermelho</option>" +
+      "<option value='verde'" + (urgencia.cor === "verde" ? " selected" : "") + ">Verde</option></select>" +
+      "<p style='margin-top:20px'><strong>Como o cliente ve</strong></p>" +
+      "<p>" + urgencia.texto + " - " + urgencia.percentual + "% vendido</p>" +
+      "<div style='height:10px;background:#e5e5e5;border-radius:4px'><div style='width:" + urgencia.percentual + "%;height:10px;background:" + corHex + ";border-radius:4px'></div></div>" +
+      "<p style='margin-top:20px'><span class='botao' id='salvar' style='cursor:pointer'>Salvar</span></p></div>" +
+      "<script>document.getElementById('salvar').onclick = async () => {" +
+      "const resposta = await fetch('/urgencia/salvar', { method: 'POST', headers: { 'Content-Type': 'application/json' }," +
+      "body: JSON.stringify({ texto: document.getElementById('texto').value, percentual: document.getElementById('percentual').value, cor: document.getElementById('cor').value }) });" +
       "alert(resposta.ok ? 'Salvo com sucesso!' : 'Nao consegui salvar, tenta de novo.'); };</script>"));
   }
  if (url === "/privacidade") {

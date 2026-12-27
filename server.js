@@ -39,7 +39,7 @@ async function contarLojas() {
   return resultado.rows[0].total;
 }
 
-function pagina(titulo, texto) {
+function pagina(titulo, texto, extra = "") {
     const nexo = (titulo === "Configuracao" || titulo === "Pathines Turbo")
     ? "<script type='module'>" +
                                "import Nexo from 'https://cdn.jsdelivr.net/npm/@tiendanube/nexo/+esm';" +
@@ -64,7 +64,7 @@ function pagina(titulo, texto) {
       "<div class='cartao'><h2>Urgencia</h2><p>Barra de vendas estilo Mercado Livre.</p><span class='botao'>Configurar</span></div>" +
       "<div class='cartao'><h2>I.A no WhatsApp</h2><p>Atendimento automatico para vender mais.</p><span class='botao'>Configurar</span></div>" +
       "</div>" : "") +
-    "<p><strong>Pathines Turbo</strong></p>" + nexo + "</body></html>";
+       extra + "<p><strong>Pathines Turbo</strong></p>" + nexo + "</body></html>";
 }
 
 async function trocarCodigo(code) {
@@ -122,7 +122,15 @@ const servidor = http.createServer(async (req, res) => {
   }
     if (url === "/frete") {
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-    return res.end(pagina("Configuracao", "Frete Gratis: defina o valor para o cliente ganhar frete gratis."));
+       return res.end(pagina("Configuracao", "Frete Gratis: defina o valor para o cliente ganhar frete gratis.",
+      "<div class='cartao' style='max-width:520px'>" +
+      "<p><strong>Valor para frete gratis (R$)</strong></p>" +
+      "<input id='valor' type='number' value='150' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
+      "<p style='margin-top:16px'><strong>Regiao</strong></p>" +
+      "<select id='regiao' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'><option>Brasil todo</option><option>Nordeste</option><option>Bahia</option></select>" +
+      "<p style='margin-top:20px'>Faltam R$ 30 pra voce ganhar FRETE GRATIS</p>" +
+      "<div style='height:10px;background:#e5e5e5;border-radius:4px'><div style='width:80%;height:10px;background:#111;border-radius:4px'></div></div>" +
+      "<p style='margin-top:20px'><span class='botao'>Salvar</span></p></div>"));
   }
 
 

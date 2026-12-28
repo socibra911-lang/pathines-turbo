@@ -183,10 +183,11 @@ function pagina(titulo, texto, extra = "") {
     "<title>" + titulo + " - Pathines Turbo</title>" +
        "<style>body{font-family:Arial,sans-serif;margin:40px;color:#111;background:#f7f7f7}" +
     ".grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:24px}" +
-    ".cartao{background:#fff;border:1px solid #e3e3e3;border-radius:2px;padding:18px;box-shadow:6px 8px 18px rgba(0,0,0,.10)}" +
+       ".cartao{background:#fff;border:1px solid #e3e3e3;border-radius:6px;padding:18px;box-shadow:6px 8px 18px rgba(0,0,0,.10)}" +
     ".cartao h2{font-size:17px;margin:0 0 8px}.cartao p{font-size:14px;color:#555;margin:0 0 14px}" +
-    ".botao{display:inline-block;background:#111;color:#fff;padding:8px 14px;border-radius:2px;font-size:14px;box-shadow:4px 5px 12px rgba(0,0,0,.18)}" +
-       "input,select{box-sizing:border-box;border-radius:2px!important;box-shadow:3px 4px 10px rgba(0,0,0,.08)}</style></head>" +
+    ".botao{display:inline-block;background:#111;color:#fff;padding:8px 14px;border-radius:5px;font-size:14px;box-shadow:4px 5px 12px rgba(0,0,0,.18)}" +
+    "input,select{box-sizing:border-box;border-radius:5px!important;box-shadow:3px 4px 10px rgba(0,0,0,.08)}" +
+    ".cartao span,.cartao div{border-radius:5px!important}</style></head>" +
        "<body><h1>" + titulo + "</h1><p>" + texto + "</p>" +
     ((titulo === "Configuração" || titulo === "Configuracao") ? "<p><a class='botao' href='/'>← Voltar</a></p>" : "") +
     (titulo === "Pathines Turbo" ?

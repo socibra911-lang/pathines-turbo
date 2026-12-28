@@ -171,7 +171,7 @@ async function lerIA(lojaId) {
   return { ativa: linha.ia_ativa, nome: linha.ia_nome, saudacao: linha.ia_saudacao, horario: linha.ia_horario };
 }
 function pagina(titulo, texto, extra = "") {
-    const nexo = (titulo === "Configuracao" || titulo === "Pathines Turbo")
+     const nexo = (titulo === "Configuracao" || titulo === "Configuração" || titulo === "Pathines Turbo")
     ? "<script type='module'>" +
                                "import Nexo from 'https://cdn.jsdelivr.net/npm/@tiendanube/nexo/+esm';" +
       "const instancia = Nexo.create({ clientId: '" + process.env.NUVEMSHOP_CLIENT_ID + "' });" +
@@ -186,14 +186,15 @@ function pagina(titulo, texto, extra = "") {
     ".cartao{background:#fff;border:1px solid #ddd;border-radius:4px;padding:18px;box-shadow:4px 4px 12px rgba(0,0,0,.08)}" +
     ".cartao h2{font-size:17px;margin:0 0 8px}.cartao p{font-size:14px;color:#555;margin:0 0 14px}" +
     ".botao{display:inline-block;background:#111;color:#fff;padding:8px 14px;border-radius:4px;font-size:14px}</style></head>" +
-    "<body><h1>" + titulo + "</h1><p>" + texto + "</p>" +
+       "<body><h1>" + titulo + "</h1><p>" + texto + "</p>" +
+    ((titulo === "Configuração" || titulo === "Configuracao") ? "<p><a class='botao' href='/'>← Voltar</a></p>" : "") +
     (titulo === "Pathines Turbo" ?
       "<div class='grade'>" +
-           "<div class='cartao'><h2>Avaliacoes 5</h2><p>Reviews com fotos e video dos clientes.</p><a class='botao' href='/avaliacoes'>Configurar</a></div>" +
-            "<div class='cartao'><h2>Frete Gratis</h2><p>Barra de progresso ate o frete gratis.</p><a class='botao' href='/frete'>Configurar</a></div>" +
-           "<div class='cartao'><h2>Brindes no Carrinho</h2><p>Cliente escolhe o brinde por nivel.</p><a class='botao' href='/brindes'>Configurar</a></div>" +
-           "<div class='cartao'><h2>Urgencia</h2><p>Barra de vendas estilo Mercado Livre.</p><a class='botao' href='/urgencia'>Configurar</a></div>" +
-           "<div class='cartao'><h2>I.A no WhatsApp</h2><p>Atendimento automatico para vender mais.</p><a class='botao' href='/ia'>Configurar</a></div>" +
+      "<div class='cartao'><h2>Avaliações 5</h2><p>Reviews com fotos e vídeo dos clientes.</p><a class='botao' href='/avaliacoes'>Configurar</a></div>" +
+      "<div class='cartao'><h2>Frete Grátis</h2><p>Barra de progresso até o frete grátis.</p><a class='botao' href='/frete'>Configurar</a></div>" +
+      "<div class='cartao'><h2>Brindes no Carrinho</h2><p>Cliente escolhe o brinde por nível.</p><a class='botao' href='/brindes'>Configurar</a></div>" +
+      "<div class='cartao'><h2>Urgência</h2><p>Barra de vendas estilo Mercado Livre.</p><a class='botao' href='/urgencia'>Configurar</a></div>" +
+      "<div class='cartao'><h2>I.A no WhatsApp</h2><p>Atendimento automático para vender mais.</p><a class='botao' href='/ia'>Configurar</a></div>" +
       "</div>" : "") +
        extra + "<p><strong>Pathines Turbo</strong></p>" + nexo + "</body></html>";
 }

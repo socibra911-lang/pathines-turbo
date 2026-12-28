@@ -186,12 +186,12 @@ function pagina(titulo, texto, extra = "") {
     ".cartao{background:#fff;border:1px solid #e3e3e3;border-radius:2px;padding:18px;box-shadow:6px 8px 18px rgba(0,0,0,.10)}" +
     ".cartao h2{font-size:17px;margin:0 0 8px}.cartao p{font-size:14px;color:#555;margin:0 0 14px}" +
     ".botao{display:inline-block;background:#111;color:#fff;padding:8px 14px;border-radius:2px;font-size:14px;box-shadow:4px 5px 12px rgba(0,0,0,.18)}" +
-    "input,select{border-radius:2px!important;box-shadow:3px 4px 10px rgba(0,0,0,.08)}</style></head>" +
+       "input,select{box-sizing:border-box;border-radius:2px!important;box-shadow:3px 4px 10px rgba(0,0,0,.08)}</style></head>" +
        "<body><h1>" + titulo + "</h1><p>" + texto + "</p>" +
     ((titulo === "Configuração" || titulo === "Configuracao") ? "<p><a class='botao' href='/'>← Voltar</a></p>" : "") +
     (titulo === "Pathines Turbo" ?
       "<div class='grade'>" +
-      "<div class='cartao'><h2>Avaliações 5</h2><p>Reviews com fotos e vídeo dos clientes.</p><a class='botao' href='/avaliacoes'>Configurar</a></div>" +
+         "<div class='cartao'><h2>Avaliações 5</h2><p>Reviews com fotos e vídeo dos clientes.</p><a class='botao' href='/avaliacoes'>Configurar</a></div>" +
       "<div class='cartao'><h2>Frete Grátis</h2><p>Barra de progresso até o frete grátis.</p><a class='botao' href='/frete'>Configurar</a></div>" +
       "<div class='cartao'><h2>Brindes no Carrinho</h2><p>Cliente escolhe o brinde por nível.</p><a class='botao' href='/brindes'>Configurar</a></div>" +
       "<div class='cartao'><h2>Urgência</h2><p>Barra de vendas estilo Mercado Livre.</p><a class='botao' href='/urgencia'>Configurar</a></div>" +

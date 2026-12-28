@@ -325,7 +325,11 @@ const servidor = http.createServer(async (req, res) => {
       "<p style='margin-top:16px'><strong>Quantidade de fotos pedidas</strong></p>" +
       "<input id='fotos' type='number' value='" + avaliacoes.fotos + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
       "<p style='margin-top:20px'><strong>Como o cliente avalia</strong></p>" +
-      "<p>1 Ruim &nbsp; 2 Regular &nbsp; 3 Bom &nbsp; 4 Muito Bom &nbsp; 5 Ótimo</p>" +
+           "<div style='display:flex;align-items:center;gap:10px;margin-top:8px'><span style='width:86px;font-size:13px'>1 Ruim</span><div style='flex:1;height:6px;background:#e5e5e5;box-shadow:3px 4px 8px rgba(0,0,0,.10)'><div style='width:20%;height:6px;background:#111'></div></div></div>" +
+      "<div style='display:flex;align-items:center;gap:10px;margin-top:8px'><span style='width:86px;font-size:13px'>2 Regular</span><div style='flex:1;height:6px;background:#e5e5e5;box-shadow:3px 4px 8px rgba(0,0,0,.10)'><div style='width:40%;height:6px;background:#111'></div></div></div>" +
+      "<div style='display:flex;align-items:center;gap:10px;margin-top:8px'><span style='width:86px;font-size:13px'>3 Bom</span><div style='flex:1;height:6px;background:#e5e5e5;box-shadow:3px 4px 8px rgba(0,0,0,.10)'><div style='width:60%;height:6px;background:#111'></div></div></div>" +
+      "<div style='display:flex;align-items:center;gap:10px;margin-top:8px'><span style='width:86px;font-size:13px'>4 Muito Bom</span><div style='flex:1;height:6px;background:#e5e5e5;box-shadow:3px 4px 8px rgba(0,0,0,.10)'><div style='width:80%;height:6px;background:#111'></div></div></div>" +
+      "<div style='display:flex;align-items:center;gap:10px;margin-top:8px'><span style='width:86px;font-size:13px'>5 Ótimo</span><div style='flex:1;height:6px;background:#e5e5e5;box-shadow:3px 4px 8px rgba(0,0,0,.10)'><div style='width:100%;height:6px;background:#111'></div></div></div>" +
       "<p style='margin-top:20px'><span class='botao' id='salvar' style='cursor:pointer'>Salvar</span></p></div>" +
       "<script>document.getElementById('salvar').onclick = async () => {" +
       "const resposta = await fetch('/avaliacoes/salvar', { method: 'POST', headers: { 'Content-Type': 'application/json' }," +
@@ -367,9 +371,12 @@ const servidor = http.createServer(async (req, res) => {
       "<p style='margin-top:12px'><strong>Nível 3 - nome do brinde</strong></p>" +
       "<input id='nivel3Nome' type='text' value='" + brindes.nivel3Nome + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
       "<p style='margin-top:20px'><strong>Como o cliente vê</strong></p>" +
-      "<p><span style='display:inline-block;border:1px solid #ddd;border-radius:4px;padding:14px;margin-right:8px'>Nível 1</span>" +
-      "<span style='display:inline-block;border:1px solid #ddd;border-radius:4px;padding:14px;margin-right:8px'>Nível 2</span>" +
-      "<span style='display:inline-block;border:1px solid #ddd;border-radius:4px;padding:14px'>Nível 3</span></p>" +
+           "<p style='margin-top:12px'><strong>Nível 1</strong> - R$ " + brindes.nivel1Valor + " - " + brindes.nivel1Nome + "</p>" +
+      "<p><span style='display:inline-block;width:64px;height:64px;line-height:64px;text-align:center;border:1px solid #ddd;margin-right:8px;font-size:12px;color:#888;box-shadow:3px 4px 8px rgba(0,0,0,.08)'>Foto 1</span><span style='display:inline-block;width:64px;height:64px;line-height:64px;text-align:center;border:1px solid #ddd;margin-right:8px;font-size:12px;color:#888;box-shadow:3px 4px 8px rgba(0,0,0,.08)'>Foto 2</span><span style='display:inline-block;width:64px;height:64px;line-height:64px;text-align:center;border:1px solid #ddd;font-size:12px;color:#888;box-shadow:3px 4px 8px rgba(0,0,0,.08)'>Foto 3</span></p>" +
+      "<p style='margin-top:16px'><strong>Nível 2</strong> - R$ " + brindes.nivel2Valor + " - " + brindes.nivel2Nome + "</p>" +
+      "<p><span style='display:inline-block;width:64px;height:64px;line-height:64px;text-align:center;border:1px solid #ddd;margin-right:8px;font-size:12px;color:#888;box-shadow:3px 4px 8px rgba(0,0,0,.08)'>Foto 1</span><span style='display:inline-block;width:64px;height:64px;line-height:64px;text-align:center;border:1px solid #ddd;margin-right:8px;font-size:12px;color:#888;box-shadow:3px 4px 8px rgba(0,0,0,.08)'>Foto 2</span><span style='display:inline-block;width:64px;height:64px;line-height:64px;text-align:center;border:1px solid #ddd;font-size:12px;color:#888;box-shadow:3px 4px 8px rgba(0,0,0,.08)'>Foto 3</span></p>" +
+      "<p style='margin-top:16px'><strong>Nível 3</strong> - R$ " + brindes.nivel3Valor + " - " + brindes.nivel3Nome + "</p>" +
+      "<p><span style='display:inline-block;width:64px;height:64px;line-height:64px;text-align:center;border:1px solid #ddd;margin-right:8px;font-size:12px;color:#888;box-shadow:3px 4px 8px rgba(0,0,0,.08)'>Foto 1</span><span style='display:inline-block;width:64px;height:64px;line-height:64px;text-align:center;border:1px solid #ddd;margin-right:8px;font-size:12px;color:#888;box-shadow:3px 4px 8px rgba(0,0,0,.08)'>Foto 2</span><span style='display:inline-block;width:64px;height:64px;line-height:64px;text-align:center;border:1px solid #ddd;font-size:12px;color:#888;box-shadow:3px 4px 8px rgba(0,0,0,.08)'>Foto 3</span></p>" +
       "<p style='margin-top:16px'><span class='botao'>QUERO MEU BRINDE</span></p>" +
       "<p style='margin-top:20px'><span class='botao' id='salvar' style='cursor:pointer'>Salvar</span></p></div>" +
       "<script>document.getElementById('salvar').onclick = async () => {" +
@@ -396,7 +403,7 @@ const servidor = http.createServer(async (req, res) => {
 
   if (url === "/urgencia") {
     const urgencia = await lerUrgencia("3165483");
-    const corHex = urgencia.cor === "vermelho" ? "#d32f2f" : urgencia.cor === "verde" ? "#2e7d32" : "#111111";
+       const corHex = urgencia.cor === "vermelho" ? "#d32f2f" : urgencia.cor === "verde" ? "#2e7d32" : urgencia.cor === "azul" ? "#1565c0" : urgencia.cor === "laranja" ? "#ef6c00" : "#111111";
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
             return res.end(pagina("Configuração", "Urgência: barra de vendas estilo marketplace.",
       "<div class='cartao' style='max-width:520px'>" +
@@ -406,12 +413,14 @@ const servidor = http.createServer(async (req, res) => {
       "<input id='percentual' type='number' value='" + urgencia.percentual + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
       "<p style='margin-top:16px'><strong>Cor da barra</strong></p>" +
       "<select id='cor' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
-      "<option value='preto'" + (urgencia.cor === "preto" ? " selected" : "") + ">Preto</option>" +
+           "<option value='preto'" + (urgencia.cor === "preto" ? " selected" : "") + ">Preto</option>" +
       "<option value='vermelho'" + (urgencia.cor === "vermelho" ? " selected" : "") + ">Vermelho</option>" +
-      "<option value='verde'" + (urgencia.cor === "verde" ? " selected" : "") + ">Verde</option></select>" +
+      "<option value='verde'" + (urgencia.cor === "verde" ? " selected" : "") + ">Verde</option>" +
+      "<option value='azul'" + (urgencia.cor === "azul" ? " selected" : "") + ">Azul</option>" +
+      "<option value='laranja'" + (urgencia.cor === "laranja" ? " selected" : "") + ">Laranja</option></select>" +
       "<p style='margin-top:20px'><strong>Como o cliente vê</strong></p>" +
       "<p>" + urgencia.texto + " - " + urgencia.percentual + "% vendido</p>" +
-      "<div style='height:10px;background:#e5e5e5;border-radius:4px'><div style='width:" + urgencia.percentual + "%;height:10px;background:" + corHex + ";border-radius:4px'></div></div>" +
+           "<div style='height:6px;background:#e5e5e5;box-shadow:3px 4px 8px rgba(0,0,0,.10)'><div style='width:" + urgencia.percentual + "%;height:6px;background:" + corHex + "'></div></div>" +
       "<p style='margin-top:20px'><span class='botao' id='salvar' style='cursor:pointer'>Salvar</span></p></div>" +
       "<script>document.getElementById('salvar').onclick = async () => {" +
       "const resposta = await fetch('/urgencia/salvar', { method: 'POST', headers: { 'Content-Type': 'application/json' }," +
@@ -453,8 +462,12 @@ const servidor = http.createServer(async (req, res) => {
       "<option" + (ia.horario === "24 horas" ? " selected" : "") + ">24 horas</option>" +
       "<option" + (ia.horario === "Horário comercial" ? " selected" : "") + ">Horário comercial</option></select>" +
       "<p style='margin-top:20px'><strong>Como o cliente vê</strong></p>" +
-      "<p><span style='display:inline-block;background:#075e54;color:#fff;padding:8px 12px;border-radius:4px;box-shadow:4px 4px 12px rgba(0,0,0,.15)'>✦</span> I.A atendendo agora</p>" +
-      "<p>" + ia.nome + ": " + ia.saudacao + "</p>" +
+           "<div style='border:1px solid #ddd;box-shadow:4px 5px 12px rgba(0,0,0,.10)'>" +
+      "<div style='background:#fff;padding:12px 14px;border-bottom:1px solid #eee;box-shadow:0 3px 8px rgba(0,0,0,.08)'><strong>" + ia.nome + "</strong><br><span style='font-size:12px;color:#25d366'>online</span></div>" +
+      "<div style='background:#ece5dd;padding:16px 14px'>" +
+      "<p style='margin:0 0 10px'><span style='display:inline-block;background:#075e54;color:#fff;padding:6px 10px;box-shadow:3px 4px 8px rgba(0,0,0,.15)'>✦</span> <strong style='font-size:13px'>I.A atendendo agora</strong></p>" +
+      "<div style='background:#fff;padding:10px 12px;max-width:85%;box-shadow:3px 4px 8px rgba(0,0,0,.10);font-size:14px'>" + ia.saudacao + "</div>" +
+      "</div></div>" +
       "<p style='margin-top:20px'><span class='botao' id='salvar' style='cursor:pointer'>Salvar</span></p></div>" +
       "<script>document.getElementById('salvar').onclick = async () => {" +
       "const resposta = await fetch('/ia/salvar', { method: 'POST', headers: { 'Content-Type': 'application/json' }," +

@@ -396,7 +396,7 @@ const servidor = http.createServer(async (req, res) => {
     const urgencia = await lerUrgencia("3165483");
     const corHex = urgencia.cor === "vermelho" ? "#d32f2f" : urgencia.cor === "verde" ? "#2e7d32" : "#111111";
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-         return res.end(pagina("Configuração", "Urgência: barra de vendas estilo 【entity-Mercado Livre¦canonical_name=Mercado Livre】.",
+            return res.end(pagina("Configuração", "Urgência: barra de vendas estilo marketplace.",
       "<div class='cartao' style='max-width:520px'>" +
       "<p><strong>Texto da barra</strong></p>" +
       "<input id='texto' type='text' value='" + urgencia.texto + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +

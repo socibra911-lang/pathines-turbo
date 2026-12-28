@@ -245,12 +245,12 @@ const servidor = http.createServer(async (req, res) => {
     if (lojaId) {
       return res.end(pagina("Instalado com sucesso", "Sua loja " + lojaId + " foi conectada ao Pathines Turbo. Pode voltar ao administrador da sua loja."));
     }
-    return res.end(pagina("Instalacao", "Nao conseguimos concluir a instalacao. Tente instalar novamente pelo administrador da sua loja."));
+       return res.end(pagina("Instalação", "Não conseguimos concluir a instalação. Tente instalar novamente pelo painel da loja."));
   }
 
   if (url === "/configuracao") {
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-    return res.end(pagina("Configuracao", "Configure o Pathines Turbo na sua loja."));
+       return res.end(pagina("Configuração", "Configure o Pathines Turbo na sua loja."));
   }
      if (url === "/frete/salvar" && req.method === "POST") {
     let corpo = "";
@@ -272,22 +272,22 @@ const servidor = http.createServer(async (req, res) => {
   if (url === "/frete") {
     const frete = await lerFrete("3165483");
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-    return res.end(pagina("Configuracao", "Frete Gratis: defina o valor para o cliente ganhar frete gratis.",
+       return res.end(pagina("Configuração", "Frete Grátis: defina o valor para o cliente ganhar frete grátis.",
       "<div class='cartao' style='max-width:520px'>" +
-      "<p><strong>Valor para frete gratis (R$)</strong></p>" +
+      "<p><strong>Valor para frete grátis (R$)</strong></p>" +
       "<input id='valor' type='number' value='" + frete.valor + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
-      "<p style='margin-top:16px'><strong>Regiao</strong></p>" +
+      "<p style='margin-top:16px'><strong>Região</strong></p>" +
       "<select id='regiao' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
       "<option" + (frete.regiao === "Brasil todo" ? " selected" : "") + ">Brasil todo</option>" +
       "<option" + (frete.regiao === "Nordeste" ? " selected" : "") + ">Nordeste</option>" +
       "<option" + (frete.regiao === "Bahia" ? " selected" : "") + ">Bahia</option></select>" +
-      "<p style='margin-top:20px'>Faltam R$ 30 pra voce ganhar FRETE GRATIS</p>" +
+      "<p style='margin-top:20px'>Faltam R$ 30 pra você ganhar FRETE GRÁTIS</p>" +
       "<div style='height:10px;background:#e5e5e5;border-radius:4px'><div style='width:80%;height:10px;background:#111;border-radius:4px'></div></div>" +
       "<p style='margin-top:20px'><span class='botao' id='salvar' style='cursor:pointer'>Salvar</span></p></div>" +
       "<script>document.getElementById('salvar').onclick = async () => {" +
       "const resposta = await fetch('/frete/salvar', { method: 'POST', headers: { 'Content-Type': 'application/json' }," +
       "body: JSON.stringify({ valor: document.getElementById('valor').value, regiao: document.getElementById('regiao').value }) });" +
-      "alert(resposta.ok ? 'Salvo com sucesso!' : 'Nao consegui salvar, tenta de novo.'); };</script>"));
+      "alert(resposta.ok ? 'Salvo com sucesso!' : 'Não consegui salvar, tenta de novo.'); };</script>"));
   }
 
 
@@ -312,23 +312,23 @@ const servidor = http.createServer(async (req, res) => {
   if (url === "/avaliacoes") {
     const avaliacoes = await lerAvaliacoes("3165483");
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-    return res.end(pagina("Configuracao", "Avaliacoes 5: reviews com fotos e video dos clientes.",
+       return res.end(pagina("Configuração", "Avaliações 5: reviews com fotos e vídeo dos clientes.",
       "<div class='cartao' style='max-width:520px'>" +
-      "<p><strong>Dias depois da compra para pedir avaliacao</strong></p>" +
+      "<p><strong>Dias depois da compra para pedir avaliação</strong></p>" +
       "<input id='dias' type='number' value='" + avaliacoes.dias + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
       "<p style='margin-top:16px'><strong>Aprovar 5 estrelas automaticamente</strong></p>" +
       "<select id='auto' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
       "<option value='sim'" + (avaliacoes.auto ? " selected" : "") + ">Sim</option>" +
-      "<option value='nao'" + (!avaliacoes.auto ? " selected" : "") + ">Nao</option></select>" +
+      "<option value='nao'" + (!avaliacoes.auto ? " selected" : "") + ">Não</option></select>" +
       "<p style='margin-top:16px'><strong>Quantidade de fotos pedidas</strong></p>" +
       "<input id='fotos' type='number' value='" + avaliacoes.fotos + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
       "<p style='margin-top:20px'><strong>Como o cliente avalia</strong></p>" +
-      "<p>1 Ruim &nbsp; 2 Regular &nbsp; 3 Bom &nbsp; 4 Muito Bom &nbsp; 5 Otimo</p>" +
+      "<p>1 Ruim &nbsp; 2 Regular &nbsp; 3 Bom &nbsp; 4 Muito Bom &nbsp; 5 Ótimo</p>" +
       "<p style='margin-top:20px'><span class='botao' id='salvar' style='cursor:pointer'>Salvar</span></p></div>" +
       "<script>document.getElementById('salvar').onclick = async () => {" +
       "const resposta = await fetch('/avaliacoes/salvar', { method: 'POST', headers: { 'Content-Type': 'application/json' }," +
       "body: JSON.stringify({ dias: document.getElementById('dias').value, auto: document.getElementById('auto').value === 'sim', fotos: document.getElementById('fotos').value }) });" +
-      "alert(resposta.ok ? 'Salvo com sucesso!' : 'Nao consegui salvar, tenta de novo.'); };</script>"));
+      "alert(resposta.ok ? 'Salvo com sucesso!' : 'Não consegui salvar, tenta de novo.'); };</script>"));
   }
   if (url === "/brindes/salvar" && req.method === "POST") {
     let corpo = "";
@@ -350,30 +350,30 @@ const servidor = http.createServer(async (req, res) => {
   if (url === "/brindes") {
     const brindes = await lerBrindes("3165483");
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-    return res.end(pagina("Configuracao", "Brindes no Carrinho: cliente escolhe o brinde por nivel.",
+       return res.end(pagina("Configuração", "Brindes no Carrinho: cliente escolhe o brinde por nível.",
       "<div class='cartao' style='max-width:520px'>" +
-      "<p><strong>Nivel 1 - valor do carrinho (R$)</strong></p>" +
+      "<p><strong>Nível 1 - valor do carrinho (R$)</strong></p>" +
       "<input id='nivel1Valor' type='number' value='" + brindes.nivel1Valor + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
-      "<p style='margin-top:12px'><strong>Nivel 1 - nome do brinde</strong></p>" +
+      "<p style='margin-top:12px'><strong>Nível 1 - nome do brinde</strong></p>" +
       "<input id='nivel1Nome' type='text' value='" + brindes.nivel1Nome + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
-      "<p style='margin-top:16px'><strong>Nivel 2 - valor do carrinho (R$)</strong></p>" +
+      "<p style='margin-top:16px'><strong>Nível 2 - valor do carrinho (R$)</strong></p>" +
       "<input id='nivel2Valor' type='number' value='" + brindes.nivel2Valor + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
-      "<p style='margin-top:12px'><strong>Nivel 2 - nome do brinde</strong></p>" +
+      "<p style='margin-top:12px'><strong>Nível 2 - nome do brinde</strong></p>" +
       "<input id='nivel2Nome' type='text' value='" + brindes.nivel2Nome + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
-      "<p style='margin-top:16px'><strong>Nivel 3 - valor do carrinho (R$)</strong></p>" +
+      "<p style='margin-top:16px'><strong>Nível 3 - valor do carrinho (R$)</strong></p>" +
       "<input id='nivel3Valor' type='number' value='" + brindes.nivel3Valor + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
-      "<p style='margin-top:12px'><strong>Nivel 3 - nome do brinde</strong></p>" +
+      "<p style='margin-top:12px'><strong>Nível 3 - nome do brinde</strong></p>" +
       "<input id='nivel3Nome' type='text' value='" + brindes.nivel3Nome + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
-      "<p style='margin-top:20px'><strong>Como o cliente ve</strong></p>" +
-      "<p><span style='display:inline-block;border:1px solid #ddd;border-radius:4px;padding:14px;margin-right:8px'>Nivel 1</span>" +
-      "<span style='display:inline-block;border:1px solid #ddd;border-radius:4px;padding:14px;margin-right:8px'>Nivel 2</span>" +
-      "<span style='display:inline-block;border:1px solid #ddd;border-radius:4px;padding:14px'>Nivel 3</span></p>" +
+      "<p style='margin-top:20px'><strong>Como o cliente vê</strong></p>" +
+      "<p><span style='display:inline-block;border:1px solid #ddd;border-radius:4px;padding:14px;margin-right:8px'>Nível 1</span>" +
+      "<span style='display:inline-block;border:1px solid #ddd;border-radius:4px;padding:14px;margin-right:8px'>Nível 2</span>" +
+      "<span style='display:inline-block;border:1px solid #ddd;border-radius:4px;padding:14px'>Nível 3</span></p>" +
       "<p style='margin-top:16px'><span class='botao'>QUERO MEU BRINDE</span></p>" +
       "<p style='margin-top:20px'><span class='botao' id='salvar' style='cursor:pointer'>Salvar</span></p></div>" +
       "<script>document.getElementById('salvar').onclick = async () => {" +
       "const resposta = await fetch('/brindes/salvar', { method: 'POST', headers: { 'Content-Type': 'application/json' }," +
       "body: JSON.stringify({ nivel1Valor: document.getElementById('nivel1Valor').value, nivel1Nome: document.getElementById('nivel1Nome').value, nivel2Valor: document.getElementById('nivel2Valor').value, nivel2Nome: document.getElementById('nivel2Nome').value, nivel3Valor: document.getElementById('nivel3Valor').value, nivel3Nome: document.getElementById('nivel3Nome').value }) });" +
-      "alert(resposta.ok ? 'Salvo com sucesso!' : 'Nao consegui salvar, tenta de novo.'); };</script>"));
+      "alert(resposta.ok ? 'Salvo com sucesso!' : 'Não consegui salvar, tenta de novo.'); };</script>"));
   }
   if (url === "/urgencia/salvar" && req.method === "POST") {
     let corpo = "";
@@ -396,7 +396,7 @@ const servidor = http.createServer(async (req, res) => {
     const urgencia = await lerUrgencia("3165483");
     const corHex = urgencia.cor === "vermelho" ? "#d32f2f" : urgencia.cor === "verde" ? "#2e7d32" : "#111111";
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-      return res.end(pagina("Configuracao", "Urgencia: barra de vendas estilo Mercado Livre.",
+         return res.end(pagina("Configuração", "Urgência: barra de vendas estilo 【entity-Mercado Livre¦canonical_name=Mercado Livre】.",
       "<div class='cartao' style='max-width:520px'>" +
       "<p><strong>Texto da barra</strong></p>" +
       "<input id='texto' type='text' value='" + urgencia.texto + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
@@ -407,14 +407,14 @@ const servidor = http.createServer(async (req, res) => {
       "<option value='preto'" + (urgencia.cor === "preto" ? " selected" : "") + ">Preto</option>" +
       "<option value='vermelho'" + (urgencia.cor === "vermelho" ? " selected" : "") + ">Vermelho</option>" +
       "<option value='verde'" + (urgencia.cor === "verde" ? " selected" : "") + ">Verde</option></select>" +
-      "<p style='margin-top:20px'><strong>Como o cliente ve</strong></p>" +
+      "<p style='margin-top:20px'><strong>Como o cliente vê</strong></p>" +
       "<p>" + urgencia.texto + " - " + urgencia.percentual + "% vendido</p>" +
       "<div style='height:10px;background:#e5e5e5;border-radius:4px'><div style='width:" + urgencia.percentual + "%;height:10px;background:" + corHex + ";border-radius:4px'></div></div>" +
       "<p style='margin-top:20px'><span class='botao' id='salvar' style='cursor:pointer'>Salvar</span></p></div>" +
       "<script>document.getElementById('salvar').onclick = async () => {" +
       "const resposta = await fetch('/urgencia/salvar', { method: 'POST', headers: { 'Content-Type': 'application/json' }," +
       "body: JSON.stringify({ texto: document.getElementById('texto').value, percentual: document.getElementById('percentual').value, cor: document.getElementById('cor').value }) });" +
-      "alert(resposta.ok ? 'Salvo com sucesso!' : 'Nao consegui salvar, tenta de novo.'); };</script>"));
+      "alert(resposta.ok ? 'Salvo com sucesso!' : 'Não consegui salvar, tenta de novo.'); };</script>"));
   }
    if (url === "/ia/salvar" && req.method === "POST") {
     let corpo = "";
@@ -436,28 +436,28 @@ const servidor = http.createServer(async (req, res) => {
   if (url === "/ia") {
     const ia = await lerIA("3165483");
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-    return res.end(pagina("Configuracao", "I.A no WhatsApp: atendimento automatico para vender mais.",
+       return res.end(pagina("Configuração", "I.A no WhatsApp: atendimento automático para vender mais.",
       "<div class='cartao' style='max-width:520px'>" +
       "<p><strong>I.A ativada</strong></p>" +
       "<select id='ativa' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
       "<option value='sim'" + (ia.ativa ? " selected" : "") + ">Sim</option>" +
-      "<option value='nao'" + (!ia.ativa ? " selected" : "") + ">Nao</option></select>" +
+      "<option value='nao'" + (!ia.ativa ? " selected" : "") + ">Não</option></select>" +
       "<p style='margin-top:16px'><strong>Nome da I.A</strong></p>" +
       "<input id='nome' type='text' value='" + ia.nome + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
-      "<p style='margin-top:16px'><strong>Mensagem de saudacao</strong></p>" +
+      "<p style='margin-top:16px'><strong>Mensagem de saudação</strong></p>" +
       "<input id='saudacao' type='text' value='" + ia.saudacao + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
-      "<p style='margin-top:16px'><strong>Horario de atendimento</strong></p>" +
+      "<p style='margin-top:16px'><strong>Horário de atendimento</strong></p>" +
       "<select id='horario' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
       "<option" + (ia.horario === "24 horas" ? " selected" : "") + ">24 horas</option>" +
-      "<option" + (ia.horario === "Horario comercial" ? " selected" : "") + ">Horario comercial</option></select>" +
-      "<p style='margin-top:20px'><strong>Como o cliente ve</strong></p>" +
-      "<p><span style='display:inline-block;background:#075e54;color:#fff;padding:8px 12px;border-radius:4px;box-shadow:4px 4px 12px rgba(0,0,0,.15)'>★</span> <strong>I.A atendendo agora</strong></p>" +
+      "<option" + (ia.horario === "Horário comercial" ? " selected" : "") + ">Horário comercial</option></select>" +
+      "<p style='margin-top:20px'><strong>Como o cliente vê</strong></p>" +
+      "<p><span style='display:inline-block;background:#075e54;color:#fff;padding:8px 12px;border-radius:4px;box-shadow:4px 4px 12px rgba(0,0,0,.15)'>✦</span> I.A atendendo agora</p>" +
       "<p>" + ia.nome + ": " + ia.saudacao + "</p>" +
       "<p style='margin-top:20px'><span class='botao' id='salvar' style='cursor:pointer'>Salvar</span></p></div>" +
       "<script>document.getElementById('salvar').onclick = async () => {" +
       "const resposta = await fetch('/ia/salvar', { method: 'POST', headers: { 'Content-Type': 'application/json' }," +
       "body: JSON.stringify({ ativa: document.getElementById('ativa').value === 'sim', nome: document.getElementById('nome').value, saudacao: document.getElementById('saudacao').value, horario: document.getElementById('horario').value }) });" +
-      "alert(resposta.ok ? 'Salvo com sucesso!' : 'Nao consegui salvar, tenta de novo.'); };</script>"));
+      "alert(resposta.ok ? 'Salvo com sucesso!' : 'Não consegui salvar, tenta de novo.'); };</script>"));
   }
 if (url === "/privacidade") {
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
@@ -489,7 +489,7 @@ if (url === "/privacidade") {
   }
 
   res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-  res.end(pagina("Pathines Turbo", "Avaliacoes, frete gratis, brindes, urgencia e I.A no WhatsApp para vender mais."));
+   res.end(pagina("Pathines Turbo", "Avaliações, frete grátis, brindes, urgência e I.A no WhatsApp para vender mais."));
 });
 
 prepararBanco().catch((erro) => {

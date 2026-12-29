@@ -55,7 +55,8 @@ async function prepararBanco() {
     "ADD COLUMN IF NOT EXISTS ia_ativa BOOLEAN DEFAULT false, " +
     "ADD COLUMN IF NOT EXISTS ia_nome TEXT DEFAULT 'I.A da loja', " +
     "ADD COLUMN IF NOT EXISTS ia_saudacao TEXT DEFAULT 'Ola! Como posso ajudar?', " +
-    "ADD COLUMN IF NOT EXISTS ia_horario TEXT DEFAULT '24 horas'"
+        "ADD COLUMN IF NOT EXISTS ia_horario TEXT DEFAULT '24 horas', " +
+    "ADD COLUMN IF NOT EXISTS ia_papel TEXT DEFAULT 'Bege oficial'"
   );
   console.log("Banco pronto");
 }
@@ -150,25 +151,25 @@ async function lerUrgencia(lojaId) {
   const linha = resultado.rows[0];
   return { texto: linha.urgencia_texto, percentual: Number(linha.urgencia_percentual), cor: linha.urgencia_cor };
 }
-async function guardarIA(lojaId, ativa, nome, saudacao, horario) {
+async function guardarIA(lojaId, ativa, nome, saudacao, horario, papel) {
   if (!banco) return;
   await banco.query(
-    "INSERT INTO configuracoes (loja_id, ia_ativa, ia_nome, ia_saudacao, ia_horario) VALUES ($1, $2, $3, $4, $5) " +
-    "ON CONFLICT (loja_id) DO UPDATE SET ia_ativa = $2, ia_nome = $3, ia_saudacao = $4, ia_horario = $5, atualizado_em = now()",
-    [lojaId, ativa, nome, saudacao, horario]
+    "INSERT INTO configuracoes (loja_id, ia_ativa, ia_nome, ia_saudacao, ia_horario, ia_papel) VALUES ($1, $2, $3, $4, $5, $6) " +
+    "ON CONFLICT (loja_id) DO UPDATE SET ia_ativa = $2, ia_nome = $3, ia_saudacao = $4, ia_horario = $5, ia_papel = $6, atualizado_em = now()",
+    [lojaId, ativa, nome, saudacao, horario, papel]
   );
 }
 
 async function lerIA(lojaId) {
-  const padrao = { ativa: false, nome: "I.A da loja", saudacao: "Ola! Como posso ajudar?", horario: "24 horas" };
+  const padrao = { ativa: false, nome: "I.A da loja", saudacao: "Olá! Como posso ajudar?", horario: "24 horas", papel: "Bege oficial" };
   if (!banco) return padrao;
   const resultado = await banco.query(
-    "SELECT ia_ativa, ia_nome, ia_saudacao, ia_horario FROM configuracoes WHERE loja_id = $1",
+    "SELECT ia_ativa, ia_nome, ia_saudacao, ia_horario, ia_papel FROM configuracoes WHERE loja_id = $1",
     [lojaId]
   );
   if (!resultado.rows.length) return padrao;
   const linha = resultado.rows[0];
-  return { ativa: linha.ia_ativa, nome: linha.ia_nome, saudacao: linha.ia_saudacao, horario: linha.ia_horario };
+  return { ativa: linha.ia_ativa, nome: linha.ia_nome, saudacao: linha.ia_saudacao, horario: linha.ia_horario, papel: linha.ia_papel || "Bege oficial" };
 }
 function pagina(titulo, texto, extra = "") {
      const nexo = (titulo === "Configuracao" || titulo === "Configuração" || titulo === "Pathines Turbo")
@@ -433,7 +434,7 @@ const servidor = http.createServer(async (req, res) => {
     req.on("end", async () => {
       try {
         const dados = JSON.parse(corpo || "{}");
-        await guardarIA("3165483", dados.ativa === true, String(dados.nome || "I.A da loja"), String(dados.saudacao || "Ola! Como posso ajudar?"), String(dados.horario || "24 horas"));
+               await guardarIA("3165483", dados.ativa === true, String(dados.nome || "I.A da loja"), String(dados.saudacao || "Olá! Como posso ajudar?"), String(dados.horario || "24 horas"), String(dados.papel || "Bege oficial"));
         res.writeHead(200, { "Content-Type": "application/json" });
         res.end(JSON.stringify({ ok: true }));
       } catch (erro) {
@@ -462,7 +463,27 @@ const servidor = http.createServer(async (req, res) => {
       "<p style='margin-top:16px'><strong>Horário de atendimento</strong></p>" +
       "<select id='horario' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
       "<option" + (ia.horario === "24 horas" ? " selected" : "") + ">24 horas</option>" +
-      "<option" + (ia.horario === "Horário comercial" ? " selected" : "") + ">Horário comercial</option></select>" +
+           "<option" + (ia.horario === "Horário comercial" ? " selected" : "") + ">Horário comercial</option></select>" +
+      "<p style='margin-top:16px'><strong>Papel de parede</strong></p>" +
+      "<select id='papel' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
+      "<option" + (ia.papel === "Verde papel moeda" ? " selected" : "") + ">Verde papel moeda</option>" +
+      "<option" + (ia.papel === "Azul papel moeda" ? " selected" : "") + ">Azul papel moeda</option>" +
+      "<option" + (ia.papel === "Bege oficial" ? " selected" : "") + ">Bege oficial</option>" +
+      "<option" + (ia.papel === "Areia clarinha" ? " selected" : "") + ">Areia clarinha</option>" +
+      "<option" + (ia.papel === "Verde clarinho" ? " selected" : "") + ">Verde clarinho</option>" +
+      "<option" + (ia.papel === "Bege clarinha" ? " selected" : "") + ">Bege clarinha</option>" +
+      "<option" + (ia.papel === "Dourado clarinho" ? " selected" : "") + ">Dourado clarinho</option>" +
+      "<option" + (ia.papel === "Amarelo mostarda" ? " selected" : "") + ">Amarelo mostarda</option>" +
+      "<option" + (ia.papel === "Verde-azulado bolhas" ? " selected" : "") + ">Verde-azulado bolhas</option>" +
+      "<option" + (ia.papel === "Azul hexágonos" ? " selected" : "") + ">Azul hexágonos</option>" +
+      "<option" + (ia.papel === "Turquesa pontinhos" ? " selected" : "") + ">Turquesa pontinhos</option>" +
+      "<option" + (ia.papel === "Azul trama fina" ? " selected" : "") + ">Azul trama fina</option>" +
+      "<option" + (ia.papel === "Bege desenhos" ? " selected" : "") + ">Bege desenhos</option>" +
+      "<option" + (ia.papel === "Verde tecnologia" ? " selected" : "") + ">Verde tecnologia</option>" +
+      "<option" + (ia.papel === "Verde RPG" ? " selected" : "") + ">Verde RPG</option>" +
+      "<option" + (ia.papel === "Escuro desenhos" ? " selected" : "") + ">Escuro desenhos</option>" +
+      "<option" + (ia.papel === "Verde viagem" ? " selected" : "") + ">Verde viagem</option>" +
+      "<option" + (ia.papel === "Petróleo desenhos" ? " selected" : "") + ">Petróleo desenhos</option></select>" +
       "<p style='margin-top:20px'><strong>Como o cliente vê</strong></p>" +
            "<div style='border:1px solid #ddd;box-shadow:4px 5px 12px rgba(0,0,0,.10)'>" +
       "<div style='background:#fff;padding:12px 14px;border-bottom:1px solid #eee;box-shadow:0 3px 8px rgba(0,0,0,.08)'><strong>" + ia.nome + "</strong><br><span style='font-size:12px;color:#25d366'>online</span></div>" +
@@ -473,7 +494,7 @@ const servidor = http.createServer(async (req, res) => {
       "<p style='margin-top:20px'><span class='botao' id='salvar' style='cursor:pointer'>Salvar</span></p></div>" +
       "<script>document.getElementById('salvar').onclick = async () => {" +
       "const resposta = await fetch('/ia/salvar', { method: 'POST', headers: { 'Content-Type': 'application/json' }," +
-      "body: JSON.stringify({ ativa: document.getElementById('ativa').checked, nome: document.getElementById('nome').value, saudacao: document.getElementById('saudacao').value, horario: document.getElementById('horario').value }) });" +
+      "body: JSON.stringify({ ativa: document.getElementById('ativa').checked, nome: document.getElementById('nome').value, saudacao: document.getElementById('saudacao').value, horario: document.getElementById('horario').value, papel: document.getElementById('papel').value }) });" +
       "alert(resposta.ok ? 'Salvo com sucesso!' : 'Não consegui salvar, tenta de novo.'); };</script>"));
   }
 if (url === "/privacidade") {

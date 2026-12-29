@@ -449,11 +449,13 @@ const servidor = http.createServer(async (req, res) => {
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
        return res.end(pagina("Configuração", "I.A no WhatsApp: atendimento automático para vender mais.",
       "<div class='cartao' style='max-width:520px'>" +
-      "<p><strong>I.A ativada</strong></p>" +
-      "<select id='ativa' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
-      "<option value='sim'" + (ia.ativa ? " selected" : "") + ">Sim</option>" +
-      "<option value='nao'" + (!ia.ativa ? " selected" : "") + ">Não</option></select>" +
-      "<p style='margin-top:16px'><strong>Nome da I.A</strong></p>" +
+           "<div style='background:#f4fbf4;border:1px solid #cfe8cf;padding:14px;margin-bottom:18px;box-shadow:3px 4px 10px rgba(0,0,0,.08)'>" +
+      "<p style='margin:0 0 8px'><strong>Deixe do seu jeito</strong></p>" +
+      "<p style='margin:0 0 6px;font-size:13px;color:#555'>🔒 Ajuste fino de cores, bordas e temas extras: plano <strong>Profissional</strong></p>" +
+      "<p style='margin:0;font-size:13px;color:#555'>🔒 Temas salvos ilimitados: plano <strong>Turbo Total</strong></p></div>" +
+      "<p><strong>Atendimento no WhatsApp</strong> <span style='display:inline-block;background:" + (ia.ativa ? "#00a884" : "#999") + ";color:#fff;padding:4px 10px;font-size:12px;box-shadow:3px 4px 8px rgba(0,0,0,.15)'>" + (ia.ativa ? "LIGADO" : "DESLIGADO") + "</span></p>" +
+      "<p><label style='display:flex;align-items:center;gap:10px;cursor:pointer'><input id='ativa' type='checkbox'" + (ia.ativa ? " checked" : "") + " style='width:24px;height:24px;accent-color:#00a884'> Ligar atendimento automático</label></p>" +
+      "<p style='margin-top:16px'><strong>Nome no cabeçalho da conversa</strong></p>" +
       "<input id='nome' type='text' value='" + ia.nome + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
       "<p style='margin-top:16px'><strong>Mensagem de saudação</strong></p>" +
       "<input id='saudacao' type='text' value='" + ia.saudacao + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
@@ -471,7 +473,7 @@ const servidor = http.createServer(async (req, res) => {
       "<p style='margin-top:20px'><span class='botao' id='salvar' style='cursor:pointer'>Salvar</span></p></div>" +
       "<script>document.getElementById('salvar').onclick = async () => {" +
       "const resposta = await fetch('/ia/salvar', { method: 'POST', headers: { 'Content-Type': 'application/json' }," +
-      "body: JSON.stringify({ ativa: document.getElementById('ativa').value === 'sim', nome: document.getElementById('nome').value, saudacao: document.getElementById('saudacao').value, horario: document.getElementById('horario').value }) });" +
+      "body: JSON.stringify({ ativa: document.getElementById('ativa').checked, nome: document.getElementById('nome').value, saudacao: document.getElementById('saudacao').value, horario: document.getElementById('horario').value }) });" +
       "alert(resposta.ok ? 'Salvo com sucesso!' : 'Não consegui salvar, tenta de novo.'); };</script>"));
   }
 if (url === "/privacidade") {

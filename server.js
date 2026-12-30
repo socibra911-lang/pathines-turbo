@@ -61,7 +61,8 @@ async function prepararBanco() {
     "ADD COLUMN IF NOT EXISTS ia_cor_papel TEXT DEFAULT '#DFF2DC', " +
     "ADD COLUMN IF NOT EXISTS ia_cor_cliente TEXT DEFAULT '#FFFFFF', " +
     "ADD COLUMN IF NOT EXISTS ia_cor_ia TEXT DEFAULT '#14713C', " +
-    "ADD COLUMN IF NOT EXISTS ia_cor_microfone TEXT DEFAULT '#00A884'"
+       "ADD COLUMN IF NOT EXISTS ia_cor_microfone TEXT DEFAULT '#00A884', " +
+    "ADD COLUMN IF NOT EXISTS ia_cantos INTEGER DEFAULT 10"
   );
   console.log("Banco pronto");
 }

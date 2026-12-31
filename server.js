@@ -33,7 +33,9 @@ async function prepararBanco() {
     "ALTER TABLE configuracoes " +
     "ADD COLUMN IF NOT EXISTS avaliacoes_dias INT DEFAULT 7, " +
     "ADD COLUMN IF NOT EXISTS avaliacoes_auto BOOLEAN DEFAULT true, " +
-    "ADD COLUMN IF NOT EXISTS avaliacoes_fotos INT DEFAULT 5"
+       "ADD COLUMN IF NOT EXISTS avaliacoes_fotos INT DEFAULT 5, " +
+    "ADD COLUMN IF NOT EXISTS avaliacoes_email_ativo BOOLEAN DEFAULT true, " +
+    "ADD COLUMN IF NOT EXISTS avaliacoes_cupom TEXT DEFAULT 'AVALIEI10'"
   );
     await banco.query(
     "ALTER TABLE configuracoes " +
@@ -100,23 +102,25 @@ async function lerFrete(lojaId) {
   if (!resultado.rows.length) return { valor: 150, regiao: "Brasil todo" };
   return { valor: Number(resultado.rows[0].frete_valor), regiao: resultado.rows[0].frete_regiao };
 }
-async function guardarAvaliacoes(lojaId, dias, auto, fotos) {
+async function guardarAvaliacoes(lojaId, dias, auto, fotos, emailAtivo, cupom) {
   if (!banco) return;
   await banco.query(
-    "INSERT INTO configuracoes (loja_id, avaliacoes_dias, avaliacoes_auto, avaliacoes_fotos) VALUES ($1, $2, $3, $4) " +
-    "ON CONFLICT (loja_id) DO UPDATE SET avaliacoes_dias = $2, avaliacoes_auto = $3, avaliacoes_fotos = $4, atualizado_em = now()",
-    [lojaId, dias, auto, fotos]
+    "INSERT INTO configuracoes (loja_id, avaliacoes_dias, avaliacoes_auto, avaliacoes_fotos, avaliacoes_email_ativo, avaliacoes_cupom) VALUES ($1, $2, $3, $4, $5, $6) " +
+    "ON CONFLICT (loja_id) DO UPDATE SET avaliacoes_dias = $2, avaliacoes_auto = $3, avaliacoes_fotos = $4, avaliacoes_email_ativo = $5, avaliacoes_cupom = $6, atualizado_em = now()",
+    [lojaId, dias, auto, fotos, emailAtivo, cupom]
   );
 }
 
 async function lerAvaliacoes(lojaId) {
-  if (!banco) return { dias: 7, auto: true, fotos: 5 };
+  const padrao = { dias: 7, auto: true, fotos: 5, emailAtivo: true, cupom: "AVALIEI10" };
+  if (!banco) return padrao;
   const resultado = await banco.query(
-    "SELECT avaliacoes_dias, avaliacoes_auto, avaliacoes_fotos FROM configuracoes WHERE loja_id = $1",
+    "SELECT avaliacoes_dias, avaliacoes_auto, avaliacoes_fotos, avaliacoes_email_ativo, avaliacoes_cupom FROM configuracoes WHERE loja_id = $1",
     [lojaId]
   );
-  if (!resultado.rows.length) return { dias: 7, auto: true, fotos: 5 };
-  return { dias: Number(resultado.rows[0].avaliacoes_dias), auto: resultado.rows[0].avaliacoes_auto, fotos: Number(resultado.rows[0].avaliacoes_fotos) };
+  if (!resultado.rows.length) return padrao;
+  const linha = resultado.rows[0];
+  return { dias: Number(linha.avaliacoes_dias), auto: linha.avaliacoes_auto, fotos: Number(linha.avaliacoes_fotos), emailAtivo: linha.avaliacoes_email_ativo !== false, cupom: linha.avaliacoes_cupom || "AVALIEI10" };
 }
 async function guardarBrindes(lojaId, nivel1Valor, nivel1Nome, nivel2Valor, nivel2Nome, nivel3Valor, nivel3Nome) {
   if (!banco) return;
@@ -308,7 +312,7 @@ const servidor = http.createServer(async (req, res) => {
     req.on("end", async () => {
       try {
         const dados = JSON.parse(corpo || "{}");
-        await guardarAvaliacoes("3165483", Number(dados.dias) || 7, dados.auto === true, Number(dados.fotos) || 5);
+             await guardarAvaliacoes("3165483", Number(dados.dias) || 7, dados.auto === true, Number(dados.fotos) || 5, dados.emailAtivo !== false, String(dados.cupom || "AVALIEI10"));
         res.writeHead(200, { "Content-Type": "application/json" });
         res.end(JSON.stringify({ ok: true }));
       } catch (erro) {
@@ -323,6 +327,16 @@ const servidor = http.createServer(async (req, res) => {
     const avaliacoes = await lerAvaliacoes("3165483");
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
        return res.end(pagina("Configuração", "Avaliações 5: reviews com fotos e vídeo dos clientes.",
+           "<div style='max-width:520px;border:1px solid #ddd;padding:16px;margin-bottom:16px;box-shadow:3px 4px 8px rgba(0,0,0,.08)'>" +
+      "<p style='margin:0 0 8px;font-size:17px'><strong>E-mail automático</strong></p>" +
+      "<p style='margin:0 0 12px;color:#555;font-size:14px'>7 dias após a compra, o cliente recebe o convite para avaliar com link direto — e também pelo <strong>WhatsApp 3 dias após a entrega</strong>.</p>" +
+      "<select id='emailAtivo' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px;background:#e8f7ee'>" +
+      "<option value='sim'" + (avaliacoes.emailAtivo ? " selected" : "") + ">Ativado</option>" +
+      "<option value='nao'" + (!avaliacoes.emailAtivo ? " selected" : "") + ">Desativado</option></select></div>" +
+      "<div style='max-width:520px;border:1px solid #ddd;padding:16px;margin-bottom:16px;box-shadow:3px 4px 8px rgba(0,0,0,.08)'>" +
+      "<p style='margin:0 0 8px;font-size:17px'><strong>Cupom por avaliar</strong></p>" +
+      "<p style='margin:0 0 12px;color:#555;font-size:14px'>Quem avalia ganha cupom na hora, direto na tela de agradecimento.</p>" +
+      "<input id='cupom' value='" + avaliacoes.cupom + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'></div>" +
       "<div class='cartao' style='max-width:520px'>" +
       "<p><strong>Dias depois da compra para pedir avaliação</strong></p>" +
       "<input id='dias' type='number' value='" + avaliacoes.dias + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
@@ -341,7 +355,7 @@ const servidor = http.createServer(async (req, res) => {
       "<p style='margin-top:20px'><span class='botao' id='salvar' style='cursor:pointer'>Salvar</span></p></div>" +
       "<script>document.getElementById('salvar').onclick = async () => {" +
       "const resposta = await fetch('/avaliacoes/salvar', { method: 'POST', headers: { 'Content-Type': 'application/json' }," +
-      "body: JSON.stringify({ dias: document.getElementById('dias').value, auto: document.getElementById('auto').value === 'sim', fotos: document.getElementById('fotos').value }) });" +
+      "body: JSON.stringify({ dias: document.getElementById('dias').value, auto: document.getElementById('auto').value === 'sim',fotos: document.getElementById('fotos').value, emailAtivo: document.getElementById('emailAtivo').value === 'sim', cupom: document.getElementById('cupom').value }) });" +
       "alert(resposta.ok ? 'Salvo com sucesso!' : 'Não consegui salvar, tenta de novo.'); };</script>"));
   }
   if (url === "/brindes/salvar" && req.method === "POST") {

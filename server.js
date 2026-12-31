@@ -340,10 +340,12 @@ const servidor = http.createServer(async (req, res) => {
       "<div class='cartao' style='max-width:520px'>" +
       "<p><strong>Dias depois da compra para pedir avaliação</strong></p>" +
       "<input id='dias' type='number' value='" + avaliacoes.dias + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
-      "<p style='margin-top:16px'><strong>Aprovar 5 estrelas automaticamente</strong></p>" +
-      "<select id='auto' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
-      "<option value='sim'" + (avaliacoes.auto ? " selected" : "") + ">Sim</option>" +
-      "<option value='nao'" + (!avaliacoes.auto ? " selected" : "") + ">Não</option></select>" +
+     "<p style='margin-top:16px'><strong>Aprovação automática</strong></p>" +
+"<p style='margin:0 0 12px;color:#555;font-size:14px'>No manual, nenhuma avaliação aparece na loja antes de você aprovar.</p>" +
+"<div style='display:flex;gap:4px;margin-bottom:12px'><span style='flex:1;height:6px;background:#f97316'></span><span style='flex:1;height:6px;background:#f97316'></span><span style='flex:1;height:6px;background:#f97316'></span><span style='flex:1;height:6px;background:#f97316'></span><span style='flex:1;height:6px;background:#f97316'></span></div>" +
+"<select id='auto' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
+"<option value='sim'" + (avaliacoes.auto ? " selected" : "") + ">Sim, aprovar 5 estrelas sozinho</option>" +
+"<option value='nao'" + (!avaliacoes.auto ? " selected" : "") + ">Não, manual: eu aprovo uma por uma</option></select>" +
       "<p style='margin-top:16px'><strong>Quantidade de fotos pedidas</strong></p>" +
       "<input id='fotos' type='number' value='" + avaliacoes.fotos + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
       "<p style='margin-top:20px'><strong>Como o cliente avalia</strong></p>" +

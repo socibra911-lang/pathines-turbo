@@ -524,8 +524,14 @@ const servidor = http.createServer(async (req, res) => {
       "<option" + (ia.modeloAviso === "Cartão completo" ? " selected" : "") + ">Cartão completo</option>" +
       "<option" + (ia.modeloAviso === "Faixa direta" ? " selected" : "") + ">Faixa direta</option>" +
       "<option" + (ia.modeloAviso === "Destaque com número" ? " selected" : "") + ">Destaque com número</option></select></div>" +
+           "<div id='cartaoCarrinho' style='margin-top:20px;border:1px solid #ddd;padding:16px;box-shadow:3px 4px 8px rgba(0,0,0,.08)'>" +
+      "<p style='margin:0 0 8px;font-size:12px;letter-spacing:1px;color:#6d28d9'><strong>CARRINHO ABANDONADO</strong></p>" +
+      "<p style='margin:0 0 8px;font-size:17px'><strong>12 pessoas abandonaram este vestido hoje</strong></p>" +
+      "<p style='margin:0 0 8px;color:#555;font-size:14px'>A I.A já preparou um cupom de <strong>10%</strong> válido por <strong>24h</strong> pra trazer elas de volta.</p>" +
+      "<p style='margin:0 0 14px;color:#555;font-size:14px'>Potencial de recuperação: <strong>R$ 1.140</strong></p>" +
+      "<p style='margin:0;display:flex;gap:8px;flex-wrap:wrap'><span id='enviarCupom' style='background:#6d28d9;color:#fff;padding:10px 14px;font-weight:bold;cursor:pointer;box-shadow:3px 4px 8px rgba(0,0,0,.15)'>Enviar cupom para as 12</span><span id='cupomAgoraNao' style='background:#fff;border:1px solid #ccc;padding:10px 14px;cursor:pointer'>Agora não</span></p></div>" +
       "<p style='margin-top:20px'><span class='botao' id='salvar' style='cursor:pointer'>Salvar</span></p>" +
-           "<script>document.getElementById('salvarCores').onclick = () => document.getElementById('salvar').click(); document.getElementById('salvar').onclick = async () => {" +
+          "<script>document.getElementById('enviarCupom').onclick = () => alert('Cupom de 10% preparado para as 12 pessoas. Válido por 24h.'); document.getElementById('cupomAgoraNao').onclick = () => document.getElementById('cartaoCarrinho').style.display = 'none'; document.getElementById('salvarCores').onclick = () => document.getElementById('salvar').click();  document.getElementById('salvar').onclick = async () => {" +
       "const resposta = await fetch('/ia/salvar', { method: 'POST', headers: { 'Content-Type': 'application/json' }," +
       "body: JSON.stringify({ ativa: document.getElementById('ativa').checked, nome: document.getElementById('nome').value, saudacao: document.getElementById('saudacao').value, horario: document.getElementById('horario').value, papel: document.getElementById('papel').value, corCabecalho: document.getElementById('corCabecalho').value, corPapel: document.getElementById('corPapel').value, corCliente: document.getElementById('corCliente').value, corIA: document.getElementById('corIA').value, corMicrofone: document.getElementById('corMicrofone').value,cantos: Number(document.getElementById('cantos').value), modeloAviso: document.getElementById('modeloAviso').value }) });" +
       "alert(resposta.ok ? 'Salvo com sucesso!' : 'Não consegui salvar, tenta de novo.'); };</script>"));

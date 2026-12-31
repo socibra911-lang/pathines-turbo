@@ -62,7 +62,8 @@ async function prepararBanco() {
     "ADD COLUMN IF NOT EXISTS ia_cor_cliente TEXT DEFAULT '#FFFFFF', " +
     "ADD COLUMN IF NOT EXISTS ia_cor_ia TEXT DEFAULT '#14713C', " +
        "ADD COLUMN IF NOT EXISTS ia_cor_microfone TEXT DEFAULT '#00A884', " +
-    "ADD COLUMN IF NOT EXISTS ia_cantos INTEGER DEFAULT 10"
+       "ADD COLUMN IF NOT EXISTS ia_cantos INTEGER DEFAULT 10, " +
+    "ADD COLUMN IF NOT EXISTS ia_modelo_aviso TEXT DEFAULT 'Cartão completo'"
   );
   console.log("Banco pronto");
 }
@@ -157,25 +158,25 @@ async function lerUrgencia(lojaId) {
   const linha = resultado.rows[0];
   return { texto: linha.urgencia_texto, percentual: Number(linha.urgencia_percentual), cor: linha.urgencia_cor };
 }
-async function guardarIA(lojaId, ativa, nome, saudacao, horario, papel, corCabecalho, corPapel, corCliente, corIA, corMicrofone, cantos) {
+async function guardarIA(lojaId, ativa, nome, saudacao, horario, papel, corCabecalho, corPapel, corCliente, corIA, corMicrofone, cantos, modeloAviso) {
   if (!banco) return;
   await banco.query(
-    "INSERT INTO configuracoes (loja_id, ia_ativa, ia_nome, ia_saudacao, ia_horario, ia_papel, ia_cor_cabecalho, ia_cor_papel, ia_cor_cliente, ia_cor_ia, ia_cor_microfone, ia_cantos) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) " +
-    "ON CONFLICT (loja_id) DO UPDATE SET ia_ativa = $2, ia_nome = $3, ia_saudacao = $4, ia_horario = $5, ia_papel = $6, ia_cor_cabecalho = $7, ia_cor_papel = $8, ia_cor_cliente = $9, ia_cor_ia = $10, ia_cor_microfone = $11, ia_cantos = $12, atualizado_em = now()",
-    [lojaId, ativa, nome, saudacao, horario, papel, corCabecalho, corPapel, corCliente, corIA, corMicrofone, cantos]
+    "INSERT INTO configuracoes (loja_id, ia_ativa, ia_nome, ia_saudacao, ia_horario, ia_papel, ia_cor_cabecalho, ia_cor_papel, ia_cor_cliente, ia_cor_ia, ia_cor_microfone, ia_cantos, ia_modelo_aviso) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) " +
+    "ON CONFLICT (loja_id) DO UPDATE SET ia_ativa = $2, ia_nome = $3, ia_saudacao = $4, ia_horario = $5, ia_papel = $6, ia_cor_cabecalho = $7, ia_cor_papel = $8, ia_cor_cliente = $9, ia_cor_ia = $10, ia_cor_microfone = $11, ia_cantos = $12, ia_modelo_aviso = $13, atualizado_em = now()",
+    [lojaId, ativa, nome, saudacao, horario, papel, corCabecalho, corPapel, corCliente, corIA, corMicrofone, cantos, modeloAviso]
   );
 }
 
 async function lerIA(lojaId) {
-  const padrao = { ativa: false, nome: "I.A da loja", saudacao: "Olá! Como posso ajudar?", horario: "24 horas", papel: "Bege oficial", corCabecalho: "#0A5C4D", corPapel: "#DFF2DC", corCliente: "#FFFFFF", corIA: "#14713C", corMicrofone: "#00A884", cantos: 10 };
+  const padrao = { ativa: false, nome: "I.A da loja", saudacao: "Olá! Como posso ajudar?", horario: "24 horas", papel: "Bege oficial", corCabecalho: "#0A5C4D", corPapel: "#DFF2DC", corCliente: "#FFFFFF", corIA: "#14713C", corMicrofone: "#00A884", cantos: 10, modeloAviso: "Cartão completo" };
   if (!banco) return padrao;
   const resultado = await banco.query(
-    "SELECT ia_ativa, ia_nome, ia_saudacao, ia_horario, ia_papel, ia_cor_cabecalho, ia_cor_papel, ia_cor_cliente, ia_cor_ia, ia_cor_microfone, ia_cantos FROM configuracoes WHERE loja_id = $1",
+    "SELECT ia_ativa, ia_nome, ia_saudacao, ia_horario, ia_papel, ia_cor_cabecalho, ia_cor_papel, ia_cor_cliente, ia_cor_ia, ia_cor_microfone, ia_cantos, ia_modelo_aviso FROM configuracoes WHERE loja_id = $1",
     [lojaId]
   );
   if (!resultado.rows.length) return padrao;
   const linha = resultado.rows[0];
-  return { ativa: linha.ia_ativa, nome: linha.ia_nome, saudacao: linha.ia_saudacao, horario: linha.ia_horario, papel: linha.ia_papel || "Bege oficial", corCabecalho: linha.ia_cor_cabecalho || "#0A5C4D", corPapel: linha.ia_cor_papel || "#DFF2DC", corCliente: linha.ia_cor_cliente || "#FFFFFF", corIA: linha.ia_cor_ia || "#14713C", corMicrofone: linha.ia_cor_microfone || "#00A884", cantos: linha.ia_cantos == null ? 10 : Number(linha.ia_cantos) };
+  return { ativa: linha.ia_ativa, nome: linha.ia_nome, saudacao: linha.ia_saudacao, horario: linha.ia_horario, papel: linha.ia_papel || "Bege oficial", corCabecalho: linha.ia_cor_cabecalho || "#0A5C4D", corPapel: linha.ia_cor_papel || "#DFF2DC", corCliente: linha.ia_cor_cliente || "#FFFFFF", corIA: linha.ia_cor_ia || "#14713C", corMicrofone: linha.ia_cor_microfone || "#00A884", cantos: linha.ia_cantos == null ? 10 : Number(linha.ia_cantos), modeloAviso: linha.ia_modelo_aviso || "Cartão completo" };
 }
 function pagina(titulo, texto, extra = "") {
      const nexo = (titulo === "Configuracao" || titulo === "Configuração" || titulo === "Pathines Turbo")
@@ -440,7 +441,7 @@ const servidor = http.createServer(async (req, res) => {
     req.on("end", async () => {
       try {
         const dados = JSON.parse(corpo || "{}");
-                             await guardarIA("3165483", dados.ativa === true, String(dados.nome || "I.A da loja"), String(dados.saudacao || "Olá! Como posso ajudar?"), String(dados.horario || "24 horas"), String(dados.papel || "Bege oficial"), String(dados.corCabecalho || "#0A5C4D"), String(dados.corPapel || "#DFF2DC"), String(dados.corCliente || "#FFFFFF"), String(dados.corIA || "#14713C"), String(dados.corMicrofone || "#00A884"), Math.max(0, Math.min(24, Number(dados.cantos == null ? 10 : dados.cantos)))); 
+                             await guardarIA("3165483", dados.ativa === true, String(dados.nome || "I.A da loja"), String(dados.saudacao || "Olá! Como posso ajudar?"), String(dados.horario || "24 horas"), String(dados.papel || "Bege oficial"), String(dados.corCabecalho || "#0A5C4D"), String(dados.corPapel || "#DFF2DC"), String(dados.corCliente || "#FFFFFF"), String(dados.corIA || "#14713C"), String(dados.corMicrofone || "#00A884"),Math.max(0, Math.min(24, Number(dados.cantos == null ? 10 : dados.cantos))), String(dados.modeloAviso || "Cartão completo"));
         res.writeHead(200, { "Content-Type": "application/json" });
         res.end(JSON.stringify({ ok: true }));
       } catch (erro) {
@@ -514,10 +515,19 @@ const servidor = http.createServer(async (req, res) => {
       "<div style='background:#fff;padding:10px 12px;max-width:82%;margin-left:auto;box-shadow:3px 4px 8px rgba(0,0,0,.10);font-size:13px;margin-bottom:14px'><strong style='font-size:11px;letter-spacing:1px;color:" + ia.corCabecalho + "'>I.A ENVIOU DO CATÁLOGO</strong><br>Produto do catálogo<br><span style='color:#555'>Foto, preço e tamanhos do cadastro</span></div>" +
       "<div style='display:flex;gap:8px;align-items:center'><div style='flex:1;background:#fff;padding:11px 14px;border-radius:" + ia.cantos + "px;box-shadow:3px 4px 8px rgba(0,0,0,.10);color:#777;font-size:14px'>Mensagem</div><span style='display:inline-flex;width:42px;height:42px;border-radius:50%;background:" + ia.corMicrofone + ";color:#fff;align-items:center;justify-content:center;box-shadow:3px 4px 8px rgba(0,0,0,.15)'>🎤</span></div>" +
       "</div></div>" +
-      "<p style='margin-top:20px'><span class='botao' id='salvar' style='cursor:pointer'>Salvar</span></p></div>" +
+           "<div style='margin-top:28px;border-top:2px solid #eee;padding-top:20px'>" +
+      "<p style='display:flex;gap:8px;margin:0 0 16px'><span style='background:#111;color:#fff;padding:9px 14px;font-weight:bold;box-shadow:3px 4px 8px rgba(0,0,0,.15)'>I.A Vendas</span><span style='background:#fff;border:1px solid #ccc;padding:9px 14px;box-shadow:3px 4px 8px rgba(0,0,0,.08)'>Atendimento WhatsApp</span></p>" +
+      "<p style='margin:0 0 8px;font-size:20px'><strong>A I.A olhando a sua loja</strong></p>" +
+      "<p style='margin:0 0 16px;color:#555;font-size:14px'>Não é só gerar texto: é a I.A apontando onde a loja está perdendo venda, e já trazendo a ação pronta pra aprovar.</p>" +
+      "<p style='margin:0 0 8px;font-size:12px;letter-spacing:1px'><strong>MODELO DO AVISO DO CUPOM</strong></p>" +
+      "<select id='modeloAviso' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
+      "<option" + (ia.modeloAviso === "Cartão completo" ? " selected" : "") + ">Cartão completo</option>" +
+      "<option" + (ia.modeloAviso === "Faixa direta" ? " selected" : "") + ">Faixa direta</option>" +
+      "<option" + (ia.modeloAviso === "Destaque com número" ? " selected" : "") + ">Destaque com número</option></select></div>" +
+      "<p style='margin-top:20px'><span class='botao' id='salvar' style='cursor:pointer'>Salvar</span></p>" +
            "<script>document.getElementById('salvarCores').onclick = () => document.getElementById('salvar').click(); document.getElementById('salvar').onclick = async () => {" +
       "const resposta = await fetch('/ia/salvar', { method: 'POST', headers: { 'Content-Type': 'application/json' }," +
-      "body: JSON.stringify({ ativa: document.getElementById('ativa').checked, nome: document.getElementById('nome').value, saudacao: document.getElementById('saudacao').value, horario: document.getElementById('horario').value, papel: document.getElementById('papel').value, corCabecalho: document.getElementById('corCabecalho').value, corPapel: document.getElementById('corPapel').value, corCliente: document.getElementById('corCliente').value, corIA: document.getElementById('corIA').value, corMicrofone: document.getElementById('corMicrofone').value, cantos: Number(document.getElementById('cantos').value) }) });" +
+      "body: JSON.stringify({ ativa: document.getElementById('ativa').checked, nome: document.getElementById('nome').value, saudacao: document.getElementById('saudacao').value, horario: document.getElementById('horario').value, papel: document.getElementById('papel').value, corCabecalho: document.getElementById('corCabecalho').value, corPapel: document.getElementById('corPapel').value, corCliente: document.getElementById('corCliente').value, corIA: document.getElementById('corIA').value, corMicrofone: document.getElementById('corMicrofone').value,cantos: Number(document.getElementById('cantos').value), modeloAviso: document.getElementById('modeloAviso').value }) });", +
       "alert(resposta.ok ? 'Salvo com sucesso!' : 'Não consegui salvar, tenta de novo.'); };</script>"));
   }
 if (url === "/privacidade") {

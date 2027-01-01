@@ -300,8 +300,17 @@ const servidor = http.createServer(async (req, res) => {
 "<option value='Bahia'" + (frete.regiao === "Bahia" ? " selected" : "") + ">Bahia</option></select>" +
 "<p style='margin:12px 0 16px;color:#555;font-size:13px'>Você pode criar regras diferentes por estado: ex. R$ 99 para SP e R$ 149 para o restante do Brasil.</p>" +
 "<p style='margin:0'><span class='botao' id='salvar' style='display:block;text-align:center;background:#2563eb;color:#fff;padding:14px;cursor:pointer;border-radius:5px;box-shadow:3px 4px 8px rgba(0,0,0,.15)'><strong>✓ Salvar configuração</strong></span></p>" +
-"<p style='margin:20px 0 8px'>Faltam R$ 30 pra você ganhar FRETE GRÁTIS</p>" +
-"<div style='height:10px;background:#e5e5e5;border-radius:5px'><div style='width:80%;height:10px;background:#111;border-radius:5px'></div></div></div>" +
+"<p style='margin:20px 0 8px'><strong>Simular carrinho do cliente: R$ 69</strong></p>" +
+"<div style='height:10px;background:#e5e5e5;border-radius:5px'><div style='width:23%;height:10px;background:#2563eb;border-radius:5px'></div></div></div>" +
+"<div style='max-width:520px;border:1px solid #e5e5e5;background:#fff;padding:16px;margin-top:16px;box-shadow:3px 4px 8px rgba(0,0,0,.08)'>" +
+"<p style='margin:0 0 4px;font-size:17px'><strong>Como o cliente vê</strong></p>" +
+"<p style='margin:0 0 16px;color:#555;font-size:14px'>Uma barra só: enche com o carrinho e mostra frete grátis e os 3 níveis de brinde.</p>" +
+"<p style='margin:0 0 4px;font-size:16px'><strong>Faltam R$ " + Math.max(frete.valor - 69, 0) + " pra você ganhar FRETE GRÁTIS</strong></p>" +
+"<p style='margin:0 0 12px;color:#555;font-size:14px'>E faltam R$ " + Math.max(frete.valor - 69, 0) + " para o brinde nível 1</p>" +
+"<div style='height:12px;background:#fce7f3;border-radius:5px'><div style='width:23%;height:12px;background:#ec4899;border-radius:5px'></div></div>" +
+"<p style='margin:8px 0 4px;font-size:14px'><strong>R$ 69 no carrinho</strong></p>" +
+"<p style='margin:0 0 12px;color:#555;font-size:13px'>Frete grátis a partir de R$ " + frete.valor + " · " + (frete.regiao === "Brasil todo" ? "Todo o Brasil" : frete.regiao) + "</p>" +
+"<p style='margin:0;font-size:13px'><span style='display:inline-block;border:1px solid #f9a8d4;background:#fdf2f8;padding:4px 10px;border-radius:5px;margin-right:6px'>Brinde 1: R$ " + frete.valor + "</span><span style='display:inline-block;border:1px solid #f9a8d4;background:#fdf2f8;padding:4px 10px;border-radius:5px;margin-right:6px'>Brinde 2: R$ " + (frete.valor + 100) + "</span><span style='display:inline-block;border:1px solid #f9a8d4;background:#fdf2f8;padding:4px 10px;border-radius:5px'>Brinde 3: R$ " + (frete.valor + 200) + "</span></p></div>" +
       "<script>document.getElementById('salvar').onclick = async () => {" +
       "const resposta = await fetch('/frete/salvar', { method: 'POST', headers: { 'Content-Type': 'application/json' }," +
       "body: JSON.stringify({ valor: document.getElementById('valor').value, regiao: document.getElementById('regiao').value }) });" +

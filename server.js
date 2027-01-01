@@ -337,6 +337,15 @@ const servidor = http.createServer(async (req, res) => {
       "<p style='margin:0 0 8px;font-size:17px'><strong>Cupom por avaliar</strong></p>" +
       "<p style='margin:0 0 12px;color:#555;font-size:14px'>Quem avalia ganha cupom na hora, direto na tela de agradecimento.</p>" +
       "<input id='cupom' value='" + avaliacoes.cupom + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'></div>" +
+                             "<div style='max-width:520px;border:1px solid #bbf7d0;background:#f0fdf4;padding:16px;margin-bottom:16px;box-shadow:3px 4px 8px rgba(0,0,0,.08)'>" +
+"<p style='margin:0 0 8px;font-size:17px'><strong>Pedir avaliação pelo WhatsApp</strong></p>" +
+"<p style='margin:0 0 12px;color:#555;font-size:14px'>3 dias após a entrega, o cliente recebe o pedido direto no WhatsApp.</p>" +
+"<p style='margin:0 0 8px;font-size:14px'><strong>1.</strong> Cliente recebe a mensagem no WhatsApp</p>" +
+"<p style='margin:0 0 8px;font-size:14px'><strong>2.</strong> Dá a nota de 1 a 5 e manda até 5 fotos + 1 vídeo</p>" +
+"<p style='margin:0 0 12px;font-size:14px'><strong>3.</strong> Ganha o cupom na hora, direto na tela de agradecimento</p>" +
+"<div style='background:#dcfce7;border:1px solid #86efac;padding:12px;margin-bottom:12px;font-size:14px'>Prévia da mensagem: Oi! Seu pedido chegou? Conta pra gente o que achou, dá sua nota de 1 a 5, manda até 5 fotos + 1 vídeo e ganhe o cupom <strong>" + avaliacoes.cupom + "</strong></div>" +
+"<p style='margin:0 0 8px'><span onclick=\"alert('Configure o WhatsApp no Painel do Turbo.')\" style='display:inline-block;background:#16a34a;color:#fff;padding:10px 16px;cursor:pointer;box-shadow:3px 4px 8px rgba(0,0,0,.15)'>Configurar o WhatsApp no Painel</span></p>" +
+"<p style='margin:0;color:#555;font-size:13px'>Teste: o cupom da prévia é o mesmo do cartão Cupom por avaliar.</p></div>" +
       "<div class='cartao' style='max-width:520px'>" +
       "<p><strong>Dias depois da compra para pedir avaliação</strong></p>" +
       "<input id='dias' type='number' value='" + avaliacoes.dias + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +

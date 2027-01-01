@@ -327,6 +327,7 @@ const servidor = http.createServer(async (req, res) => {
     const avaliacoes = await lerAvaliacoes("3165483");
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
        return res.end(pagina("Configuração", "Avaliações 5: reviews com fotos e vídeo dos clientes.",
+                             "<style>div{border-radius:6px}select,input,span[onclick]{border-radius:5px}</style>" +
            "<div style='max-width:520px;border:1px solid #ddd;padding:16px;margin-bottom:16px;box-shadow:3px 4px 8px rgba(0,0,0,.08)'>" +
       "<p style='margin:0 0 8px;font-size:17px'><strong>E-mail automático</strong></p>" +
       "<p style='margin:0 0 12px;color:#555;font-size:14px'>7 dias após a compra, o cliente recebe o convite para avaliar com link direto — e também pelo <strong>WhatsApp 3 dias após a entrega</strong>.</p>" +

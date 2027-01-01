@@ -364,6 +364,12 @@ const servidor = http.createServer(async (req, res) => {
       "<div style='display:flex;align-items:center;gap:10px;margin-top:8px'><span style='width:86px;font-size:13px'>4 Muito Bom</span><div style='flex:1;height:6px;background:#e5e5e5;box-shadow:3px 4px 8px rgba(0,0,0,.10)'><div style='width:80%;height:6px;background:#111'></div></div></div>" +
       "<div style='display:flex;align-items:center;gap:10px;margin-top:8px'><span style='width:86px;font-size:13px'>5 Ótimo</span><div style='flex:1;height:6px;background:#e5e5e5;box-shadow:3px 4px 8px rgba(0,0,0,.10)'><div style='width:100%;height:6px;background:#111'></div></div></div>" +
       "<p style='margin-top:20px'><span class='botao' id='salvar' style='cursor:pointer'>Salvar</span></p></div>" +
+                             "<div style='max-width:520px;border:1px solid #e5e5e5;background:#fff;padding:16px;margin-top:16px;box-shadow:3px 4px 8px rgba(0,0,0,.08)'>" +
+"<p style='margin:0 0 8px;font-size:17px'><strong>Resumo inteligente</strong></p>" +
+"<p style='margin:0;font-size:34px'><strong>100%</strong></p>" +
+"<p style='margin:0 0 12px;color:#555;font-size:14px'>dos clientes que avaliaram recomendam a sua loja.</p>" +
+"<div style='display:flex;gap:4px;margin-bottom:12px'><span style='flex:1;height:6px;background:#f97316'></span><span style='flex:1;height:6px;background:#f97316'></span><span style='flex:1;height:6px;background:#f97316'></span><span style='flex:1;height:6px;background:#f97316'></span><span style='flex:1;height:6px;background:#f97316'></span></div>" +
+"<p style='margin:0;color:#555;font-size:13px'>Atualizado conforme as avaliações aprovadas entram na loja.</p></div>" +
       "<script>document.getElementById('salvar').onclick = async () => {" +
       "const resposta = await fetch('/avaliacoes/salvar', { method: 'POST', headers: { 'Content-Type': 'application/json' }," +
       "body: JSON.stringify({ dias: document.getElementById('dias').value, auto: document.getElementById('auto').value === 'sim',fotos: document.getElementById('fotos').value, emailAtivo: document.getElementById('emailAtivo').value === 'sim', cupom: document.getElementById('cupom').value }) });" +

@@ -286,6 +286,7 @@ const servidor = http.createServer(async (req, res) => {
 
   if (url === "/frete") {
     const frete = await lerFrete("3165483");
+        const brindes = await lerBrindes("3165483");
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       return res.end(pagina("Configuração", "Frete Grátis + Brindes: barra única para o cliente.",
 "<style>div{border-radius:6px}select,input,span[onclick]{border-radius:5px}</style>" +
@@ -319,6 +320,18 @@ const servidor = http.createServer(async (req, res) => {
 "<p style='margin:8px 0 4px;font-size:14px'><strong>R$ 69 no carrinho</strong></p>" +
 "<p style='margin:0 0 12px;color:#555;font-size:13px'>Frete grátis a partir de R$ " + frete.valor + " · " + (frete.regiao === "Brasil todo" ? "Todo o Brasil" : frete.regiao) + "</p>" +
 "<p style='margin:0;font-size:13px'><span style='display:inline-block;border:1px solid #f9a8d4;background:#fdf2f8;padding:4px 10px;border-radius:5px;margin-right:6px'>Brinde 1: R$ " + frete.valor + "</span><span style='display:inline-block;border:1px solid #f9a8d4;background:#fdf2f8;padding:4px 10px;border-radius:5px;margin-right:6px'>Brinde 2: R$ " + (frete.valor + 100) + "</span><span style='display:inline-block;border:1px solid #f9a8d4;background:#fdf2f8;padding:4px 10px;border-radius:5px'>Brinde 3: R$ " + (frete.valor + 200) + "</span></p></div>" +
+                            "<div style='max-width:520px;border:1px solid #e5e5e5;background:#fff;padding:16px;margin-top:16px;box-shadow:3px 4px 8px rgba(0,0,0,.08)'>" +
+"<p style='margin:0 0 4px;font-size:17px'><strong>Brinde nível 1</strong> <span style='color:#555;font-size:14px'>a partir de R$ " + brindes.nivel1Valor + "</span></p>" +
+"<p style='margin:0 0 12px;color:#555;font-size:14px'>Faltam R$ " + Math.max(brindes.nivel1Valor - 69, 0) + " · " + brindes.nivel1Nome + "</p>" +
+"<div style='display:flex;gap:8px'><div style='flex:1;border:1px solid #e5e5e5;background:#fdf2f8;padding:18px 6px;text-align:center;font-size:13px'>Foto 1<br><strong>Meia esportiva</strong></div><div style='flex:1;border:1px solid #e5e5e5;background:#fdf2f8;padding:18px 6px;text-align:center;font-size:13px'>Foto 2<br><strong>Cadarço extra</strong></div><div style='flex:1;border:1px solid #e5e5e5;background:#fdf2f8;padding:18px 6px;text-align:center;font-size:13px'>Foto 3<br><strong>Adesivo da loja</strong></div></div></div>" +
+"<div style='max-width:520px;border:1px solid #e5e5e5;background:#fff;padding:16px;margin-top:16px;box-shadow:3px 4px 8px rgba(0,0,0,.08)'>" +
+"<p style='margin:0 0 4px;font-size:17px'><strong>Brinde nível 2</strong> <span style='color:#555;font-size:14px'>a partir de R$ " + brindes.nivel2Valor + "</span></p>" +
+"<p style='margin:0 0 12px;color:#555;font-size:14px'>Faltam R$ " + Math.max(brindes.nivel2Valor - 69, 0) + " · " + brindes.nivel2Nome + "</p>" +
+"<div style='display:flex;gap:8px'><div style='flex:1;border:1px solid #e5e5e5;background:#fdf2f8;padding:18px 6px;text-align:center;font-size:13px'>Foto 1<br><strong>Squeeze 750ml</strong></div><div style='flex:1;border:1px solid #e5e5e5;background:#fdf2f8;padding:18px 6px;text-align:center;font-size:13px'>Foto 2<br><strong>Boné dry-fit</strong></div><div style='flex:1;border:1px solid #e5e5e5;background:#fdf2f8;padding:18px 6px;text-align:center;font-size:13px'>Foto 3<br><strong>Meia de compressão</strong></div></div></div>" +
+"<div style='max-width:520px;border:1px solid #e5e5e5;background:#fff;padding:16px;margin-top:16px;box-shadow:3px 4px 8px rgba(0,0,0,.08)'>" +
+"<p style='margin:0 0 4px;font-size:17px'><strong>Brinde nível 3</strong> <span style='color:#555;font-size:14px'>a partir de R$ " + brindes.nivel3Valor + "</span></p>" +
+"<p style='margin:0 0 12px;color:#555;font-size:14px'>Faltam R$ " + Math.max(brindes.nivel3Valor - 69, 0) + " · " + brindes.nivel3Nome + "</p>" +
+"<div style='display:flex;gap:8px'><div style='flex:1;border:1px solid #e5e5e5;background:#fdf2f8;padding:18px 6px;text-align:center;font-size:13px'>Foto 1<br><strong>Mochila de treino</strong></div><div style='flex:1;border:1px solid #e5e5e5;background:#fdf2f8;padding:18px 6px;text-align:center;font-size:13px'>Foto 2<br><strong>Camiseta dry-fit</strong></div><div style='flex:1;border:1px solid #e5e5e5;background:#fdf2f8;padding:18px 6px;text-align:center;font-size:13px'>Foto 3<br><strong>Kit recuperação</strong></div></div></div>" +
       "<script>document.getElementById('salvar').onclick = async () => {" +
       "const resposta = await fetch('/frete/salvar', { method: 'POST', headers: { 'Content-Type': 'application/json' }," +
      "body: JSON.stringify({ valor: document.getElementById('valor').value, regiao: document.getElementById('regiao').value, cor: document.getElementById('cor').value }) });" +

@@ -286,18 +286,22 @@ const servidor = http.createServer(async (req, res) => {
   if (url === "/frete") {
     const frete = await lerFrete("3165483");
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-       return res.end(pagina("Configuração", "Frete Grátis: defina o valor para o cliente ganhar frete grátis.",
-      "<div class='cartao' style='max-width:520px'>" +
-      "<p><strong>Valor para frete grátis (R$)</strong></p>" +
-      "<input id='valor' type='number' value='" + frete.valor + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
-      "<p style='margin-top:16px'><strong>Região</strong></p>" +
-      "<select id='regiao' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
-      "<option" + (frete.regiao === "Brasil todo" ? " selected" : "") + ">Brasil todo</option>" +
-      "<option" + (frete.regiao === "Nordeste" ? " selected" : "") + ">Nordeste</option>" +
-      "<option" + (frete.regiao === "Bahia" ? " selected" : "") + ">Bahia</option></select>" +
-      "<p style='margin-top:20px'>Faltam R$ 30 pra você ganhar FRETE GRÁTIS</p>" +
-      "<div style='height:10px;background:#e5e5e5;border-radius:4px'><div style='width:80%;height:10px;background:#111;border-radius:4px'></div></div>" +
-      "<p style='margin-top:20px'><span class='botao' id='salvar' style='cursor:pointer'>Salvar</span></p></div>" +
+      return res.end(pagina("Configuração", "Frete Grátis + Brindes: barra única para o cliente.",
+"<style>div{border-radius:6px}select,input,span[onclick]{border-radius:5px}</style>" +
+"<div class='cartao' style='max-width:520px;border:1px solid #e5e5e5;background:#fff;padding:16px;box-shadow:3px 4px 8px rgba(0,0,0,.08)'>" +
+"<p style='margin:0 0 4px;font-size:17px'><strong>Configuração do lojista</strong></p>" +
+"<p style='margin:0 0 16px;color:#555;font-size:14px'>Vale para a barra única de frete grátis + brindes.</p>" +
+"<p style='margin:0 0 8px'><strong>Frete grátis a partir de (R$)</strong></p>" +
+"<input id='valor' type='number' value='" + frete.valor + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:5px;box-sizing:border-box'>" +
+"<p style='margin:16px 0 8px'><strong>Região / estado</strong></p>" +
+"<select id='regiao' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:5px'>" +
+"<option value='Brasil todo'" + (frete.regiao === "Brasil todo" ? " selected" : "") + ">Todo o Brasil</option>" +
+"<option value='Nordeste'" + (frete.regiao === "Nordeste" ? " selected" : "") + ">Nordeste</option>" +
+"<option value='Bahia'" + (frete.regiao === "Bahia" ? " selected" : "") + ">Bahia</option></select>" +
+"<p style='margin:12px 0 16px;color:#555;font-size:13px'>Você pode criar regras diferentes por estado: ex. R$ 99 para SP e R$ 149 para o restante do Brasil.</p>" +
+"<p style='margin:0'><span class='botao' id='salvar' style='display:block;text-align:center;background:#2563eb;color:#fff;padding:14px;cursor:pointer;border-radius:5px;box-shadow:3px 4px 8px rgba(0,0,0,.15)'><strong>✓ Salvar configuração</strong></span></p>" +
+"<p style='margin:20px 0 8px'>Faltam R$ 30 pra você ganhar FRETE GRÁTIS</p>" +
+"<div style='height:10px;background:#e5e5e5;border-radius:5px'><div style='width:80%;height:10px;background:#111;border-radius:5px'></div></div></div>" +
       "<script>document.getElementById('salvar').onclick = async () => {" +
       "const resposta = await fetch('/frete/salvar', { method: 'POST', headers: { 'Content-Type': 'application/json' }," +
       "body: JSON.stringify({ valor: document.getElementById('valor').value, regiao: document.getElementById('regiao').value }) });" +

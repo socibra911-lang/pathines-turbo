@@ -35,7 +35,8 @@ async function prepararBanco() {
     "ADD COLUMN IF NOT EXISTS avaliacoes_auto BOOLEAN DEFAULT true, " +
        "ADD COLUMN IF NOT EXISTS avaliacoes_fotos INT DEFAULT 5, " +
     "ADD COLUMN IF NOT EXISTS avaliacoes_email_ativo BOOLEAN DEFAULT true, " +
-    "ADD COLUMN IF NOT EXISTS avaliacoes_cupom TEXT DEFAULT 'AVALIEI10'"
+    "ADD COLUMN IF NOT EXISTS avaliacoes_cupom TEXT DEFAULT 'AVALIEI10', " +
+      "ADD COLUMN IF NOT EXISTS frete_cor TEXT DEFAULT 'rosa'"
   );
     await banco.query(
     "ALTER TABLE configuracoes " +
@@ -84,23 +85,23 @@ async function contarLojas() {
   return resultado.rows[0].total;
 }
 
-async function guardarFrete(lojaId, valor, regiao) {
+async function guardarFrete(lojaId, valor, regiao, cor) {
   if (!banco) return;
   await banco.query(
-    "INSERT INTO configuracoes (loja_id, frete_valor, frete_regiao) VALUES ($1, $2, $3) " +
-    "ON CONFLICT (loja_id) DO UPDATE SET frete_valor = $2, frete_regiao = $3, atualizado_em = now()",
-    [lojaId, valor, regiao]
+    "INSERT INTO configuracoes (loja_id, frete_valor, frete_regiao, frete_cor) VALUES ($1, $2, $3, $4) " +
+    "ON CONFLICT (loja_id) DO UPDATE SET frete_valor = $2, frete_regiao = $3, frete_cor = $4, atualizado_em = now()",
+    [lojaId, valor, regiao, cor]
   );
 }
 
 async function lerFrete(lojaId) {
-  if (!banco) return { valor: 150, regiao: "Brasil todo" };
+  if (!banco) return { valor: 150, regiao: "Brasil todo", cor: "rosa" };
   const resultado = await banco.query(
-    "SELECT frete_valor, frete_regiao FROM configuracoes WHERE loja_id = $1",
+    "SELECT frete_valor, frete_regiao, frete_cor FROM configuracoes WHERE loja_id = $1",
     [lojaId]
   );
-  if (!resultado.rows.length) return { valor: 150, regiao: "Brasil todo" };
-  return { valor: Number(resultado.rows[0].frete_valor), regiao: resultado.rows[0].frete_regiao };
+  if (!resultado.rows.length) return { valor: 150, regiao: "Brasil todo", cor: "rosa" };
+  return { valor: Number(resultado.rows[0].frete_valor), regiao: resultado.rows[0].frete_regiao, cor: resultado.rows[0].frete_cor || "rosa" };
 }
 async function guardarAvaliacoes(lojaId, dias, auto, fotos, emailAtivo, cupom) {
   if (!banco) return;
@@ -272,7 +273,7 @@ const servidor = http.createServer(async (req, res) => {
     req.on("end", async () => {
       try {
         const dados = JSON.parse(corpo || "{}");
-        await guardarFrete("3165483", Number(dados.valor) || 150, String(dados.regiao || "Brasil todo"));
+             await guardarFrete("3165483", Number(dados.valor) || 150, String(dados.regiao || "Brasil todo"), String(dados.cor || "rosa"));
         res.writeHead(200, { "Content-Type": "application/json" });
         res.end(JSON.stringify({ ok: true }));
       } catch (erro) {
@@ -298,6 +299,13 @@ const servidor = http.createServer(async (req, res) => {
 "<option value='Brasil todo'" + (frete.regiao === "Brasil todo" ? " selected" : "") + ">Todo o Brasil</option>" +
 "<option value='Nordeste'" + (frete.regiao === "Nordeste" ? " selected" : "") + ">Nordeste</option>" +
 "<option value='Bahia'" + (frete.regiao === "Bahia" ? " selected" : "") + ">Bahia</option></select>" +
+                            "<p style='margin:16px 0 8px'><strong>Cor da barrinha</strong></p>" +
+"<select id='cor' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:5px'>" +
+"<option value='rosa'" + (frete.cor === "rosa" ? " selected" : "") + ">Rosa</option>" +
+"<option value='azul'" + (frete.cor === "azul" ? " selected" : "") + ">Azul</option>" +
+"<option value='verde'" + (frete.cor === "verde" ? " selected" : "") + ">Verde</option>" +
+"<option value='laranja'" + (frete.cor === "laranja" ? " selected" : "") + ">Laranja</option>" +
+"<option value='preto'" + (frete.cor === "preto" ? " selected" : "") + ">Preto</option></select>" +
 "<p style='margin:12px 0 16px;color:#555;font-size:13px'>Você pode criar regras diferentes por estado: ex. R$ 99 para SP e R$ 149 para o restante do Brasil.</p>" +
 "<p style='margin:0'><span class='botao' id='salvar' style='display:block;text-align:center;background:#2563eb;color:#fff;padding:14px;cursor:pointer;border-radius:5px;box-shadow:3px 4px 8px rgba(0,0,0,.15)'><strong>✓ Salvar configuração</strong></span></p>" +
 "<p style='margin:20px 0 8px'><strong>Simular carrinho do cliente: R$ 69</strong></p>" +
@@ -307,13 +315,13 @@ const servidor = http.createServer(async (req, res) => {
 "<p style='margin:0 0 16px;color:#555;font-size:14px'>Uma barra só: enche com o carrinho e mostra frete grátis e os 3 níveis de brinde.</p>" +
 "<p style='margin:0 0 4px;font-size:16px'><strong>Faltam R$ " + Math.max(frete.valor - 69, 0) + " pra você ganhar FRETE GRÁTIS</strong></p>" +
 "<p style='margin:0 0 12px;color:#555;font-size:14px'>E faltam R$ " + Math.max(frete.valor - 69, 0) + " para o brinde nível 1</p>" +
-"<div style='height:12px;background:#fce7f3;border-radius:5px'><div style='width:23%;height:12px;background:#ec4899;border-radius:5px'></div></div>" +
+"<div style='height:12px;background:#e5e5e5;border-radius:5px'><div style='width:23%;height:12px;background:" + ({ rosa: "#ec4899", azul: "#2563eb", verde: "#16a34a", laranja: "#f97316", preto: "#111111" }[frete.cor] || "#ec4899") + ";border-radius:5px'></div></div>" +
 "<p style='margin:8px 0 4px;font-size:14px'><strong>R$ 69 no carrinho</strong></p>" +
 "<p style='margin:0 0 12px;color:#555;font-size:13px'>Frete grátis a partir de R$ " + frete.valor + " · " + (frete.regiao === "Brasil todo" ? "Todo o Brasil" : frete.regiao) + "</p>" +
 "<p style='margin:0;font-size:13px'><span style='display:inline-block;border:1px solid #f9a8d4;background:#fdf2f8;padding:4px 10px;border-radius:5px;margin-right:6px'>Brinde 1: R$ " + frete.valor + "</span><span style='display:inline-block;border:1px solid #f9a8d4;background:#fdf2f8;padding:4px 10px;border-radius:5px;margin-right:6px'>Brinde 2: R$ " + (frete.valor + 100) + "</span><span style='display:inline-block;border:1px solid #f9a8d4;background:#fdf2f8;padding:4px 10px;border-radius:5px'>Brinde 3: R$ " + (frete.valor + 200) + "</span></p></div>" +
       "<script>document.getElementById('salvar').onclick = async () => {" +
       "const resposta = await fetch('/frete/salvar', { method: 'POST', headers: { 'Content-Type': 'application/json' }," +
-      "body: JSON.stringify({ valor: document.getElementById('valor').value, regiao: document.getElementById('regiao').value }) });" +
+     "body: JSON.stringify({ valor: document.getElementById('valor').value, regiao: document.getElementById('regiao').value, cor: document.getElementById('cor').value }) });" +
       "alert(resposta.ok ? 'Salvo com sucesso!' : 'Não consegui salvar, tenta de novo.'); };</script>"));
   }
 

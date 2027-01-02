@@ -289,7 +289,7 @@ const servidor = http.createServer(async (req, res) => {
         const brindes = await lerBrindes("3165483");
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       return res.end(pagina("Configuração", "Frete Grátis + Brindes: barra única para o cliente.",
-"<style>div{border-radius:6px}select,input,span[onclick]{border-radius:5px}</style>" +
+"<style>div{border-radius:6px}select,input,span[onclick]{border-radius:5px}div[style*=fdf2f8],span[style*=fdf2f8]{background:" + ({ rosa: "#fdf2f8", azul: "#eff6ff", verde: "#f0fdf4", laranja: "#fff7ed", preto: "#f5f5f5" }[frete.cor] || "#fdf2f8") + "!important}</style>" +
 "<div class='cartao' style='max-width:520px;border:1px solid #e5e5e5;background:#fff;padding:16px;box-shadow:3px 4px 8px rgba(0,0,0,.08)'>" +
 "<p style='margin:0 0 4px;font-size:17px'><strong>Configuração do lojista</strong></p>" +
 "<p style='margin:0 0 16px;color:#555;font-size:14px'>Vale para a barra única de frete grátis + brindes.</p>" +

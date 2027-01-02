@@ -45,7 +45,16 @@ async function prepararBanco() {
     "ADD COLUMN IF NOT EXISTS brindes_nivel2_valor NUMERIC DEFAULT 200, " +
     "ADD COLUMN IF NOT EXISTS brindes_nivel2_nome TEXT DEFAULT 'Brinde especial', " +
     "ADD COLUMN IF NOT EXISTS brindes_nivel3_valor NUMERIC DEFAULT 300, " +
-    "ADD COLUMN IF NOT EXISTS brindes_nivel3_nome TEXT DEFAULT 'Brinde premium'"
+    "ADD COLUMN IF NOT EXISTS brindes_nivel3_nome TEXT DEFAULT 'Brinde premium', " +
+      "ADD COLUMN IF NOT EXISTS brindes_nivel1_opcao1 TEXT DEFAULT 'Meia esportiva', " +
+"ADD COLUMN IF NOT EXISTS brindes_nivel1_opcao2 TEXT DEFAULT 'Cadarço extra', " +
+"ADD COLUMN IF NOT EXISTS brindes_nivel1_opcao3 TEXT DEFAULT 'Adesivo da loja', " +
+"ADD COLUMN IF NOT EXISTS brindes_nivel2_opcao1 TEXT DEFAULT 'Squeeze 750ml', " +
+"ADD COLUMN IF NOT EXISTS brindes_nivel2_opcao2 TEXT DEFAULT 'Boné dry-fit', " +
+"ADD COLUMN IF NOT EXISTS brindes_nivel2_opcao3 TEXT DEFAULT 'Meia de compressão', " +
+"ADD COLUMN IF NOT EXISTS brindes_nivel3_opcao1 TEXT DEFAULT 'Mochila de treino', " +
+"ADD COLUMN IF NOT EXISTS brindes_nivel3_opcao2 TEXT DEFAULT 'Camiseta dry-fit', " +
+"ADD COLUMN IF NOT EXISTS brindes_nivel3_opcao3 TEXT DEFAULT 'Kit recuperação'"
   );
     await banco.query(
     "ALTER TABLE configuracoes " +
@@ -123,25 +132,25 @@ async function lerAvaliacoes(lojaId) {
   const linha = resultado.rows[0];
   return { dias: Number(linha.avaliacoes_dias), auto: linha.avaliacoes_auto, fotos: Number(linha.avaliacoes_fotos), emailAtivo: linha.avaliacoes_email_ativo !== false, cupom: linha.avaliacoes_cupom || "AVALIEI10" };
 }
-async function guardarBrindes(lojaId, nivel1Valor, nivel1Nome, nivel2Valor, nivel2Nome, nivel3Valor, nivel3Nome) {
+async function guardarBrindes(lojaId, nivel1Valor, nivel1Nome, nivel2Valor, nivel2Nome, nivel3Valor, nivel3Nome, nivel1Opcao1, nivel1Opcao2, nivel1Opcao3, nivel2Opcao1, nivel2Opcao2, nivel2Opcao3, nivel3Opcao1, nivel3Opcao2, nivel3Opcao3) {
   if (!banco) return;
   await banco.query(
-    "INSERT INTO configuracoes (loja_id, brindes_nivel1_valor, brindes_nivel1_nome, brindes_nivel2_valor, brindes_nivel2_nome, brindes_nivel3_valor, brindes_nivel3_nome) VALUES ($1, $2, $3, $4, $5, $6, $7) " +
-    "ON CONFLICT (loja_id) DO UPDATE SET brindes_nivel1_valor = $2, brindes_nivel1_nome = $3, brindes_nivel2_valor = $4, brindes_nivel2_nome = $5, brindes_nivel3_valor = $6, brindes_nivel3_nome = $7, atualizado_em = now()",
-    [lojaId, nivel1Valor, nivel1Nome, nivel2Valor, nivel2Nome, nivel3Valor, nivel3Nome]
+    "INSERT INTO configuracoes (loja_id, brindes_nivel1_valor, brindes_nivel1_nome, brindes_nivel2_valor, brindes_nivel2_nome, brindes_nivel3_valor, brindes_nivel3_nome, brindes_nivel1_opcao1, brindes_nivel1_opcao2, brindes_nivel1_opcao3, brindes_nivel2_opcao1, brindes_nivel2_opcao2, brindes_nivel2_opcao3, brindes_nivel3_opcao1, brindes_nivel3_opcao2, brindes_nivel3_opcao3) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16) " +
+    "ON CONFLICT (loja_id) DO UPDATE SET brindes_nivel1_valor = $2, brindes_nivel1_nome = $3, brindes_nivel2_valor = $4, brindes_nivel2_nome = $5, brindes_nivel3_valor = $6, brindes_nivel3_nome = $7, brindes_nivel1_opcao1 = $8, brindes_nivel1_opcao2 = $9, brindes_nivel1_opcao3 = $10, brindes_nivel2_opcao1 = $11, brindes_nivel2_opcao2 = $12, brindes_nivel2_opcao3 = $13, brindes_nivel3_opcao1 = $14, brindes_nivel3_opcao2 = $15, brindes_nivel3_opcao3 = $16, atualizado_em = now()",
+    [lojaId, nivel1Valor, nivel1Nome, nivel2Valor, nivel2Nome, nivel3Valor, nivel3Nome, nivel1Opcao1, nivel1Opcao2, nivel1Opcao3, nivel2Opcao1, nivel2Opcao2, nivel2Opcao3, nivel3Opcao1, nivel3Opcao2, nivel3Opcao3]
   );
 }
 
 async function lerBrindes(lojaId) {
-  const padrao = { nivel1Valor: 100, nivel1Nome: "Brinde surpresa", nivel2Valor: 200, nivel2Nome: "Brinde especial", nivel3Valor: 300, nivel3Nome: "Brinde premium" };
+  const padrao = { nivel1Valor: 100, nivel1Nome: "Brinde surpresa", nivel2Valor: 200, nivel2Nome: "Brinde especial", nivel3Valor: 300, nivel3Nome: "Brinde premium", nivel1Opcao1: "Meia esportiva", nivel1Opcao2: "Cadarço extra", nivel1Opcao3: "Adesivo da loja", nivel2Opcao1: "Squeeze 750ml", nivel2Opcao2: "Boné dry-fit", nivel2Opcao3: "Meia de compressão", nivel3Opcao1: "Mochila de treino", nivel3Opcao2: "Camiseta dry-fit", nivel3Opcao3: "Kit recuperação" };
   if (!banco) return padrao;
   const resultado = await banco.query(
-    "SELECT brindes_nivel1_valor, brindes_nivel1_nome, brindes_nivel2_valor, brindes_nivel2_nome, brindes_nivel3_valor, brindes_nivel3_nome FROM configuracoes WHERE loja_id = $1",
+    "SELECT brindes_nivel1_valor, brindes_nivel1_nome, brindes_nivel2_valor, brindes_nivel2_nome, brindes_nivel3_valor, brindes_nivel3_nome, brindes_nivel1_opcao1, brindes_nivel1_opcao2, brindes_nivel1_opcao3, brindes_nivel2_opcao1, brindes_nivel2_opcao2, brindes_nivel2_opcao3, brindes_nivel3_opcao1, brindes_nivel3_opcao2, brindes_nivel3_opcao3 FROM configuracoes WHERE loja_id = $1",
     [lojaId]
   );
   if (!resultado.rows.length) return padrao;
   const linha = resultado.rows[0];
-  return { nivel1Valor: Number(linha.brindes_nivel1_valor), nivel1Nome: linha.brindes_nivel1_nome, nivel2Valor: Number(linha.brindes_nivel2_valor), nivel2Nome: linha.brindes_nivel2_nome, nivel3Valor: Number(linha.brindes_nivel3_valor), nivel3Nome: linha.brindes_nivel3_nome };
+  return { nivel1Valor: Number(linha.brindes_nivel1_valor), nivel1Nome: linha.brindes_nivel1_nome, nivel2Valor: Number(linha.brindes_nivel2_valor), nivel2Nome: linha.brindes_nivel2_nome, nivel3Valor: Number(linha.brindes_nivel3_valor), nivel3Nome: linha.brindes_nivel3_nome, nivel1Opcao1: linha.brindes_nivel1_opcao1 || padrao.nivel1Opcao1, nivel1Opcao2: linha.brindes_nivel1_opcao2 || padrao.nivel1Opcao2, nivel1Opcao3: linha.brindes_nivel1_opcao3 || padrao.nivel1Opcao3, nivel2Opcao1: linha.brindes_nivel2_opcao1 || padrao.nivel2Opcao1, nivel2Opcao2: linha.brindes_nivel2_opcao2 || padrao.nivel2Opcao2, nivel2Opcao3: linha.brindes_nivel2_opcao3 || padrao.nivel2Opcao3, nivel3Opcao1: linha.brindes_nivel3_opcao1 || padrao.nivel3Opcao1, nivel3Opcao2: linha.brindes_nivel3_opcao2 || padrao.nivel3Opcao2, nivel3Opcao3: linha.brindes_nivel3_opcao3 || padrao.nivel3Opcao3 };
 }
 async function guardarUrgencia(lojaId, texto, percentual, cor) {
   if (!banco) return;
@@ -323,15 +332,15 @@ const servidor = http.createServer(async (req, res) => {
                             "<div style='max-width:520px;border:1px solid #e5e5e5;background:#fff;padding:16px;margin-top:16px;box-shadow:3px 4px 8px rgba(0,0,0,.08)'>" +
 "<p style='margin:0 0 4px;font-size:17px'><strong>Brinde nível 1</strong> <span style='color:#555;font-size:14px'>a partir de R$ " + brindes.nivel1Valor + "</span></p>" +
 "<p style='margin:0 0 12px;color:#555;font-size:14px'>Faltam R$ " + Math.max(brindes.nivel1Valor - 69, 0) + " · " + brindes.nivel1Nome + "</p>" +
-"<div style='display:flex;gap:8px'><div style='flex:1;border:1px solid #e5e5e5;background:#fdf2f8;padding:18px 6px;text-align:center;font-size:13px'>Foto 1<br><strong>Meia esportiva</strong></div><div style='flex:1;border:1px solid #e5e5e5;background:#fdf2f8;padding:18px 6px;text-align:center;font-size:13px'>Foto 2<br><strong>Cadarço extra</strong></div><div style='flex:1;border:1px solid #e5e5e5;background:#fdf2f8;padding:18px 6px;text-align:center;font-size:13px'>Foto 3<br><strong>Adesivo da loja</strong></div></div></div>" +
+        "<div style='display:flex;gap:8px'><div style='flex:1;border:1px solid #e5e5e5;background:#fdf2f8;padding:18px 6px;text-align:center;font-size:13px'>Foto 1<br><strong>" + brindes.nivel1Opcao1 + "</strong></div><div style='flex:1;border:1px solid #e5e5e5;background:#fdf2f8;padding:18px 6px;text-align:center;font-size:13px'>Foto 2<br><strong>" + brindes.nivel1Opcao2 + "</strong></div><div style='flex:1;border:1px solid #e5e5e5;background:#fdf2f8;padding:18px 6px;text-align:center;font-size:13px'>Foto 3<br><strong>" + brindes.nivel1Opcao3 + "</strong></div></div></div>" +
 "<div style='max-width:520px;border:1px solid #e5e5e5;background:#fff;padding:16px;margin-top:16px;box-shadow:3px 4px 8px rgba(0,0,0,.08)'>" +
 "<p style='margin:0 0 4px;font-size:17px'><strong>Brinde nível 2</strong> <span style='color:#555;font-size:14px'>a partir de R$ " + brindes.nivel2Valor + "</span></p>" +
 "<p style='margin:0 0 12px;color:#555;font-size:14px'>Faltam R$ " + Math.max(brindes.nivel2Valor - 69, 0) + " · " + brindes.nivel2Nome + "</p>" +
-"<div style='display:flex;gap:8px'><div style='flex:1;border:1px solid #e5e5e5;background:#fdf2f8;padding:18px 6px;text-align:center;font-size:13px'>Foto 1<br><strong>Squeeze 750ml</strong></div><div style='flex:1;border:1px solid #e5e5e5;background:#fdf2f8;padding:18px 6px;text-align:center;font-size:13px'>Foto 2<br><strong>Boné dry-fit</strong></div><div style='flex:1;border:1px solid #e5e5e5;background:#fdf2f8;padding:18px 6px;text-align:center;font-size:13px'>Foto 3<br><strong>Meia de compressão</strong></div></div></div>" +
+        "<div style='display:flex;gap:8px'><div style='flex:1;border:1px solid #e5e5e5;background:#fdf2f8;padding:18px 6px;text-align:center;font-size:13px'>Foto 1<br><strong>" + brindes.nivel2Opcao1 + "</strong></div><div style='flex:1;border:1px solid #e5e5e5;background:#fdf2f8;padding:18px 6px;text-align:center;font-size:13px'>Foto 2<br><strong>" + brindes.nivel2Opcao2 + "</strong></div><div style='flex:1;border:1px solid #e5e5e5;background:#fdf2f8;padding:18px 6px;text-align:center;font-size:13px'>Foto 3<br><strong>" + brindes.nivel2Opcao3 + "</strong></div></div></div>" +
 "<div style='max-width:520px;border:1px solid #e5e5e5;background:#fff;padding:16px;margin-top:16px;box-shadow:3px 4px 8px rgba(0,0,0,.08)'>" +
 "<p style='margin:0 0 4px;font-size:17px'><strong>Brinde nível 3</strong> <span style='color:#555;font-size:14px'>a partir de R$ " + brindes.nivel3Valor + "</span></p>" +
 "<p style='margin:0 0 12px;color:#555;font-size:14px'>Faltam R$ " + Math.max(brindes.nivel3Valor - 69, 0) + " · " + brindes.nivel3Nome + "</p>" +
-"<div style='display:flex;gap:8px'><div style='flex:1;border:1px solid #e5e5e5;background:#fdf2f8;padding:18px 6px;text-align:center;font-size:13px'>Foto 1<br><strong>Mochila de treino</strong></div><div style='flex:1;border:1px solid #e5e5e5;background:#fdf2f8;padding:18px 6px;text-align:center;font-size:13px'>Foto 2<br><strong>Camiseta dry-fit</strong></div><div style='flex:1;border:1px solid #e5e5e5;background:#fdf2f8;padding:18px 6px;text-align:center;font-size:13px'>Foto 3<br><strong>Kit recuperação</strong></div></div></div>" +
+        "<div style='display:flex;gap:8px'><div style='flex:1;border:1px solid #e5e5e5;background:#fdf2f8;padding:18px 6px;text-align:center;font-size:13px'>Foto 1<br><strong>" + brindes.nivel3Opcao1 + "</strong></div><div style='flex:1;border:1px solid #e5e5e5;background:#fdf2f8;padding:18px 6px;text-align:center;font-size:13px'>Foto 2<br><strong>" + brindes.nivel3Opcao2 + "</strong></div><div style='flex:1;border:1px solid #e5e5e5;background:#fdf2f8;padding:18px 6px;text-align:center;font-size:13px'>Foto 3<br><strong>" + brindes.nivel3Opcao3 + "</strong></div></div></div>" +
       "<script>document.getElementById('salvar').onclick = async () => {" +
       "const resposta = await fetch('/frete/salvar', { method: 'POST', headers: { 'Content-Type': 'application/json' }," +
      "body: JSON.stringify({ valor: document.getElementById('valor').value, regiao: document.getElementById('regiao').value, cor: document.getElementById('cor').value }) });" +
@@ -424,7 +433,7 @@ const servidor = http.createServer(async (req, res) => {
     req.on("end", async () => {
       try {
         const dados = JSON.parse(corpo || "{}");
-        await guardarBrindes("3165483", Number(dados.nivel1Valor) || 100, String(dados.nivel1Nome || "Brinde surpresa"), Number(dados.nivel2Valor) || 200, String(dados.nivel2Nome || "Brinde especial"), Number(dados.nivel3Valor) || 300, String(dados.nivel3Nome || "Brinde premium"));
+              await guardarBrindes("3165483", Number(dados.nivel1Valor) || 100, String(dados.nivel1Nome || "Brinde surpresa"), Number(dados.nivel2Valor) || 200, String(dados.nivel2Nome || "Brinde especial"), Number(dados.nivel3Valor) || 300, String(dados.nivel3Nome || "Brinde premium"), String(dados.nivel1Opcao1 || "Meia esportiva"), String(dados.nivel1Opcao2 || "Cadarço extra"), String(dados.nivel1Opcao3 || "Adesivo da loja"), String(dados.nivel2Opcao1 || "Squeeze 750ml"), String(dados.nivel2Opcao2 || "Boné dry-fit"), String(dados.nivel2Opcao3 || "Meia de compressão"), String(dados.nivel3Opcao1 || "Mochila de treino"), String(dados.nivel3Opcao2 || "Camiseta dry-fit"), String(dados.nivel3Opcao3 || "Kit recuperação"));
         res.writeHead(200, { "Content-Type": "application/json" });
         res.end(JSON.stringify({ ok: true }));
       } catch (erro) {
@@ -444,14 +453,32 @@ const servidor = http.createServer(async (req, res) => {
       "<input id='nivel1Valor' type='number' value='" + brindes.nivel1Valor + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
       "<p style='margin-top:12px'><strong>Nível 1 - nome do brinde</strong></p>" +
       "<input id='nivel1Nome' type='text' value='" + brindes.nivel1Nome + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
+                                     "<p style='margin-top:12px'><strong>Nível 1 - opção 1</strong></p>" +
+        "<input id='nivel1Opcao1' type='text' value='" + brindes.nivel1Opcao1 + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
+        "<p style='margin-top:12px'><strong>Nível 1 - opção 2</strong></p>" +
+        "<input id='nivel1Opcao2' type='text' value='" + brindes.nivel1Opcao2 + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
+        "<p style='margin-top:12px'><strong>Nível 1 - opção 3</strong></p>" +
+        "<input id='nivel1Opcao3' type='text' value='" + brindes.nivel1Opcao3 + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
       "<p style='margin-top:16px'><strong>Nível 2 - valor do carrinho (R$)</strong></p>" +
       "<input id='nivel2Valor' type='number' value='" + brindes.nivel2Valor + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
       "<p style='margin-top:12px'><strong>Nível 2 - nome do brinde</strong></p>" +
       "<input id='nivel2Nome' type='text' value='" + brindes.nivel2Nome + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
+                                     "<p style='margin-top:12px'><strong>Nível 2 - opção 1</strong></p>" +
+        "<input id='nivel2Opcao1' type='text' value='" + brindes.nivel2Opcao1 + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
+        "<p style='margin-top:12px'><strong>Nível 2 - opção 2</strong></p>" +
+        "<input id='nivel2Opcao2' type='text' value='" + brindes.nivel2Opcao2 + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
+        "<p style='margin-top:12px'><strong>Nível 2 - opção 3</strong></p>" +
+        "<input id='nivel2Opcao3' type='text' value='" + brindes.nivel2Opcao3 + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
       "<p style='margin-top:16px'><strong>Nível 3 - valor do carrinho (R$)</strong></p>" +
       "<input id='nivel3Valor' type='number' value='" + brindes.nivel3Valor + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
       "<p style='margin-top:12px'><strong>Nível 3 - nome do brinde</strong></p>" +
       "<input id='nivel3Nome' type='text' value='" + brindes.nivel3Nome + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
+                                     "<p style='margin-top:12px'><strong>Nível 3 - opção 1</strong></p>" +
+        "<input id='nivel3Opcao1' type='text' value='" + brindes.nivel3Opcao1 + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
+        "<p style='margin-top:12px'><strong>Nível 3 - opção 2</strong></p>" +
+        "<input id='nivel3Opcao2' type='text' value='" + brindes.nivel3Opcao2 + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
+        "<p style='margin-top:12px'><strong>Nível 3 - opção 3</strong></p>" +
+        "<input id='nivel3Opcao3' type='text' value='" + brindes.nivel3Opcao3 + "' style='width:100%;padding:10px;border:1px solid #ccc;border-radius:4px'>" +
       "<p style='margin-top:20px'><strong>Como o cliente vê</strong></p>" +
            "<p style='margin-top:12px'><strong>Nível 1</strong> - R$ " + brindes.nivel1Valor + " - " + brindes.nivel1Nome + "</p>" +
       "<p><span style='display:inline-block;width:64px;height:64px;line-height:64px;text-align:center;border:1px solid #ddd;margin-right:8px;font-size:12px;color:#888;box-shadow:3px 4px 8px rgba(0,0,0,.08)'>Foto 1</span><span style='display:inline-block;width:64px;height:64px;line-height:64px;text-align:center;border:1px solid #ddd;margin-right:8px;font-size:12px;color:#888;box-shadow:3px 4px 8px rgba(0,0,0,.08)'>Foto 2</span><span style='display:inline-block;width:64px;height:64px;line-height:64px;text-align:center;border:1px solid #ddd;font-size:12px;color:#888;box-shadow:3px 4px 8px rgba(0,0,0,.08)'>Foto 3</span></p>" +
@@ -463,7 +490,7 @@ const servidor = http.createServer(async (req, res) => {
       "<p style='margin-top:20px'><span class='botao' id='salvar' style='cursor:pointer'>Salvar</span></p></div>" +
       "<script>document.getElementById('salvar').onclick = async () => {" +
       "const resposta = await fetch('/brindes/salvar', { method: 'POST', headers: { 'Content-Type': 'application/json' }," +
-      "body: JSON.stringify({ nivel1Valor: document.getElementById('nivel1Valor').value, nivel1Nome: document.getElementById('nivel1Nome').value, nivel2Valor: document.getElementById('nivel2Valor').value, nivel2Nome: document.getElementById('nivel2Nome').value, nivel3Valor: document.getElementById('nivel3Valor').value, nivel3Nome: document.getElementById('nivel3Nome').value }) });" +
+              "body: JSON.stringify({ nivel1Valor: document.getElementById('nivel1Valor').value, nivel1Nome: document.getElementById('nivel1Nome').value, nivel2Valor: document.getElementById('nivel2Valor').value, nivel2Nome: document.getElementById('nivel2Nome').value, nivel3Valor: document.getElementById('nivel3Valor').value, nivel3Nome: document.getElementById('nivel3Nome').value, nivel1Opcao1: document.getElementById('nivel1Opcao1').value, nivel1Opcao2: document.getElementById('nivel1Opcao2').value, nivel1Opcao3: document.getElementById('nivel1Opcao3').value, nivel2Opcao1: document.getElementById('nivel2Opcao1').value, nivel2Opcao2: document.getElementById('nivel2Opcao2').value, nivel2Opcao3: document.getElementById('nivel2Opcao3').value, nivel3Opcao1: document.getElementById('nivel3Opcao1').value, nivel3Opcao2: document.getElementById('nivel3Opcao2').value, nivel3Opcao3: document.getElementById('nivel3Opcao3').value }) })};" +
       "alert(resposta.ok ? 'Salvo com sucesso!' : 'Não consegui salvar, tenta de novo.'); };</script>"));
   }
   if (url === "/urgencia/salvar" && req.method === "POST") {
